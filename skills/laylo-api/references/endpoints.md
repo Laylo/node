@@ -101,8 +101,8 @@ The customer's active public drops.
 ```json
 [
   {
-    "id": "customerId:TICKET_PURCHASE:VIP ticket",
-    "action": "TICKET_PURCHASE",
+    "id": "customerId:PURCHASE:VIP ticket",
+    "action": "PURCHASE",
     "name": "VIP ticket"
   }
 ]
@@ -141,7 +141,7 @@ events, not distinct fans.
 
 ```json
 {
-  "action": "TICKET_PURCHASE",
+  "action": "PURCHASE",
   "name": "VIP ticket",
   "timestamp": "2026-08-25T12:30:00-07:00",
   "metadata": {
@@ -171,7 +171,7 @@ events, not distinct fans.
 {
   "status": "success",
   "tracked": {
-    "action": "TICKET_PURCHASE",
+    "action": "PURCHASE",
     "name": "VIP ticket",
     "timestamp": "2026-08-25T12:30:00-07:00",
     "metadata": {
@@ -493,7 +493,7 @@ their sub-drops return `400 BAD_REQUEST`.
 
 ## Conversion actions
 
-`PURCHASE`, `STORE_PURCHASE`, `TICKET_PURCHASE`, `CHECK_IN`, `ADD_TO_CART`,
+`PURCHASE`, `STORE_PURCHASE`, `CHECK_IN`, `ADD_TO_CART`,
 `LINK_CLICK`, `UPSELL_CLICK`, `UPSELL_REMINDER_CLICK`, `VIP_CLICK`, `RSVP`,
 `OPT_OUT`, `DIRECT_MESSAGE`, `CALL`, `FOLLOW`, `SOCIAL_ENGAGEMENT`,
 `WAITLIST_SIGNUP`, `SECONDARY_LISTING_CREATED`, `ABANDONED_CART_CLICK`,
