@@ -1762,7 +1762,7 @@ export interface operations {
                      *           "total": 8
                      *         },
                      *         {
-                     *           "action": "PURCHASE",
+                     *           "action": "STORE_PURCHASE",
                      *           "series": [
                      *             {
                      *               "count": 40,
