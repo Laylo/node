@@ -1,5 +1,11 @@
 # @laylo.com/node
 
+## 0.12.0
+
+### Minor Changes
+
+- f383fe2: Remove `TICKET_PURCHASE` from `ConversionAction`. The API no longer accepts it; track ticket sales with `PURCHASE`.
+
 ## 0.11.0
 
 ### Minor Changes
