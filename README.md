@@ -368,7 +368,7 @@ is the one exception — it only accepts `signal`).
   });
 
   const purchases = await laylo.conversions.list({
-    action: ["TICKET_PURCHASE", "STORE_PURCHASE"],
+    action: ["PURCHASE", "STORE_PURCHASE"],
   });
   ```
 
@@ -390,7 +390,7 @@ is the one exception — it only accepts `signal`).
   });
 
   const report = await laylo.conversions.counts.list({
-    action: ["TICKET_PURCHASE", "RSVP"],
+    action: ["PURCHASE", "RSVP"],
     startDate: new Date("2026-08-01T00:00:00Z"),
     endDate: new Date(),
   });
@@ -414,7 +414,7 @@ is the one exception — it only accepts `signal`).
   });
 
   const { status, tracked } = await laylo.conversions.events.track({
-    action: "TICKET_PURCHASE",
+    action: "PURCHASE",
     name: "VIP ticket",
     timestamp: new Date(),
     metadata: { uniqueId: "order_123", currency: "USD", totalPrice: 59.5 },
@@ -790,7 +790,7 @@ const drops: Drop[] = await laylo.drops.list();
 console.log(drops.map(describeDrop));
 
 const purchases: Conversion[] = await laylo.conversions.list({
-  action: "TICKET_PURCHASE",
+  action: "PURCHASE",
 });
 console.log(purchases.map((conversion) => conversion.name));
 ```

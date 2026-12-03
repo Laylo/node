@@ -278,7 +278,7 @@ Common mappings:
 - "Is fan@example.com still subscribed?" → `POST /v1/fans/subscribed` with
   `{"email":"fan@example.com"}`
 - "Ticket sales this week?" → `GET /v1/conversions/counts` with
-  `action=TICKET_PURCHASE&startDate=…`
+  `action=PURCHASE&startDate=…`
 - "Which artists can I act as?" → `GET /v1/customers`, then send each `id` as
   `X-Creator-Id` (integrator credentials only)
 

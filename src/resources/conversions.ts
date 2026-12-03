@@ -89,7 +89,7 @@ export class ConversionEvents extends APIResource {
    * @example
    * ```ts
    * const { status, tracked } = await laylo.conversions.events.track({
-   *   action: "TICKET_PURCHASE",
+   *   action: "PURCHASE",
    *   name: "VIP ticket",
    *   timestamp: new Date(),
    *   metadata: { uniqueId: order.id, currency: "USD", totalPrice: 59.5 },
@@ -134,7 +134,7 @@ export class ConversionCounts extends APIResource {
    * @example
    * ```ts
    * const report = await laylo.conversions.counts.list({
-   *   action: ["TICKET_PURCHASE", "RSVP"],
+   *   action: ["PURCHASE", "RSVP"],
    *   startDate: new Date("2026-08-01T00:00:00Z"),
    *   endDate: new Date(),
    * });
@@ -198,7 +198,7 @@ export class Conversions extends APIResource {
    * @example
    * ```ts
    * const purchases = await laylo.conversions.list({
-   *   action: ["TICKET_PURCHASE", "STORE_PURCHASE"],
+   *   action: ["PURCHASE", "STORE_PURCHASE"],
    * });
    * ```
    * @see https://developers.laylo.com/api-reference/conversions/conversions.list

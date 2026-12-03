@@ -1514,11 +1514,11 @@ export interface operations {
                 /**
                  * @description Only return conversions with one of these actions.
                  * @example [
-                 *       "TICKET_PURCHASE",
+                 *       "PURCHASE",
                  *       "STORE_PURCHASE"
                  *     ]
                  */
-                action?: ("PURCHASE" | "STORE_PURCHASE" | "TICKET_PURCHASE" | "CHECK_IN" | "ADD_TO_CART" | "LINK_CLICK" | "UPSELL_CLICK" | "UPSELL_REMINDER_CLICK" | "VIP_CLICK" | "OPT_OUT" | "DIRECT_MESSAGE" | "CALL" | "FOLLOW" | "SOCIAL_ENGAGEMENT" | "WAITLIST_SIGNUP" | "SECONDARY_LISTING_CREATED" | "ABANDONED_CART_CLICK" | "TICKET_SALES_CLICK" | "ABANDONED_CART_CREATED" | "ABANDONED_CART_UPDATED" | "FORM_SUBMISSION" | "QUESTION_RESPONSE")[];
+                action?: ("PURCHASE" | "STORE_PURCHASE" | "CHECK_IN" | "ADD_TO_CART" | "LINK_CLICK" | "UPSELL_CLICK" | "UPSELL_REMINDER_CLICK" | "VIP_CLICK" | "OPT_OUT" | "DIRECT_MESSAGE" | "CALL" | "FOLLOW" | "SOCIAL_ENGAGEMENT" | "WAITLIST_SIGNUP" | "SECONDARY_LISTING_CREATED" | "ABANDONED_CART_CLICK" | "TICKET_SALES_CLICK" | "ABANDONED_CART_CREATED" | "ABANDONED_CART_UPDATED" | "FORM_SUBMISSION" | "QUESTION_RESPONSE")[];
                 /**
                  * @description Only return conversions associated with this product ID.
                  * @example product_123
@@ -1552,7 +1552,7 @@ export interface operations {
                          * @description The action represented by the conversion.
                          * @enum {string}
                          */
-                        action: "PURCHASE" | "STORE_PURCHASE" | "TICKET_PURCHASE" | "CHECK_IN" | "ADD_TO_CART" | "LINK_CLICK" | "UPSELL_CLICK" | "UPSELL_REMINDER_CLICK" | "VIP_CLICK" | "RSVP" | "OPT_OUT" | "DIRECT_MESSAGE" | "CALL" | "FOLLOW" | "SOCIAL_ENGAGEMENT" | "WAITLIST_SIGNUP" | "SECONDARY_LISTING_CREATED" | "ABANDONED_CART_CLICK" | "TICKET_SALES_CLICK" | "ABANDONED_CART_CREATED" | "ABANDONED_CART_UPDATED" | "FORM_SUBMISSION" | "QUESTION_RESPONSE";
+                        action: "PURCHASE" | "STORE_PURCHASE" | "CHECK_IN" | "ADD_TO_CART" | "LINK_CLICK" | "UPSELL_CLICK" | "UPSELL_REMINDER_CLICK" | "VIP_CLICK" | "RSVP" | "OPT_OUT" | "DIRECT_MESSAGE" | "CALL" | "FOLLOW" | "SOCIAL_ENGAGEMENT" | "WAITLIST_SIGNUP" | "SECONDARY_LISTING_CREATED" | "ABANDONED_CART_CLICK" | "TICKET_SALES_CLICK" | "ABANDONED_CART_CREATED" | "ABANDONED_CART_UPDATED" | "FORM_SUBMISSION" | "QUESTION_RESPONSE";
                         /** @description The conversion definition identifier, composed as customerId:action:name. */
                         id: string;
                         /** @description The conversion name, typically the merch item, ticket, or event it represents. */
@@ -1720,7 +1720,7 @@ export interface operations {
                  *       "PURCHASE"
                  *     ]
                  */
-                action?: ("PURCHASE" | "STORE_PURCHASE" | "TICKET_PURCHASE" | "CHECK_IN" | "ADD_TO_CART" | "LINK_CLICK" | "UPSELL_CLICK" | "UPSELL_REMINDER_CLICK" | "VIP_CLICK" | "OPT_OUT" | "DIRECT_MESSAGE" | "CALL" | "FOLLOW" | "SOCIAL_ENGAGEMENT" | "WAITLIST_SIGNUP" | "SECONDARY_LISTING_CREATED" | "ABANDONED_CART_CLICK" | "TICKET_SALES_CLICK" | "ABANDONED_CART_CREATED" | "ABANDONED_CART_UPDATED" | "FORM_SUBMISSION" | "QUESTION_RESPONSE")[];
+                action?: ("PURCHASE" | "STORE_PURCHASE" | "CHECK_IN" | "ADD_TO_CART" | "LINK_CLICK" | "UPSELL_CLICK" | "UPSELL_REMINDER_CLICK" | "VIP_CLICK" | "OPT_OUT" | "DIRECT_MESSAGE" | "CALL" | "FOLLOW" | "SOCIAL_ENGAGEMENT" | "WAITLIST_SIGNUP" | "SECONDARY_LISTING_CREATED" | "ABANDONED_CART_CLICK" | "TICKET_SALES_CLICK" | "ABANDONED_CART_CREATED" | "ABANDONED_CART_UPDATED" | "FORM_SUBMISSION" | "QUESTION_RESPONSE")[];
                 /**
                  * @description End of the window (inclusive). Defaults to now.
                  * @example 2026-08-29T00:00:00Z
@@ -1762,7 +1762,7 @@ export interface operations {
                      *           "total": 8
                      *         },
                      *         {
-                     *           "action": "TICKET_PURCHASE",
+                     *           "action": "STORE_PURCHASE",
                      *           "series": [
                      *             {
                      *               "count": 40,
@@ -1788,7 +1788,7 @@ export interface operations {
                              * @description The action represented by the conversion.
                              * @enum {string}
                              */
-                            action: "PURCHASE" | "STORE_PURCHASE" | "TICKET_PURCHASE" | "CHECK_IN" | "ADD_TO_CART" | "LINK_CLICK" | "UPSELL_CLICK" | "UPSELL_REMINDER_CLICK" | "VIP_CLICK" | "RSVP" | "OPT_OUT" | "DIRECT_MESSAGE" | "CALL" | "FOLLOW" | "SOCIAL_ENGAGEMENT" | "WAITLIST_SIGNUP" | "SECONDARY_LISTING_CREATED" | "ABANDONED_CART_CLICK" | "TICKET_SALES_CLICK" | "ABANDONED_CART_CREATED" | "ABANDONED_CART_UPDATED" | "FORM_SUBMISSION" | "QUESTION_RESPONSE";
+                            action: "PURCHASE" | "STORE_PURCHASE" | "CHECK_IN" | "ADD_TO_CART" | "LINK_CLICK" | "UPSELL_CLICK" | "UPSELL_REMINDER_CLICK" | "VIP_CLICK" | "RSVP" | "OPT_OUT" | "DIRECT_MESSAGE" | "CALL" | "FOLLOW" | "SOCIAL_ENGAGEMENT" | "WAITLIST_SIGNUP" | "SECONDARY_LISTING_CREATED" | "ABANDONED_CART_CLICK" | "TICKET_SALES_CLICK" | "ABANDONED_CART_CREATED" | "ABANDONED_CART_UPDATED" | "FORM_SUBMISSION" | "QUESTION_RESPONSE";
                             /** @description One entry per day across the whole window, oldest first, including days with no events. */
                             series: {
                                 /** @description Conversion events counted on this day. */
@@ -2023,7 +2023,7 @@ export interface operations {
                      * @description The action represented by the conversion.
                      * @enum {string}
                      */
-                    action: "PURCHASE" | "STORE_PURCHASE" | "TICKET_PURCHASE" | "CHECK_IN" | "ADD_TO_CART" | "LINK_CLICK" | "UPSELL_CLICK" | "UPSELL_REMINDER_CLICK" | "VIP_CLICK" | "OPT_OUT" | "DIRECT_MESSAGE" | "CALL" | "FOLLOW" | "SOCIAL_ENGAGEMENT" | "WAITLIST_SIGNUP" | "SECONDARY_LISTING_CREATED" | "ABANDONED_CART_CLICK" | "TICKET_SALES_CLICK" | "ABANDONED_CART_CREATED" | "ABANDONED_CART_UPDATED" | "FORM_SUBMISSION" | "QUESTION_RESPONSE";
+                    action: "PURCHASE" | "STORE_PURCHASE" | "CHECK_IN" | "ADD_TO_CART" | "LINK_CLICK" | "UPSELL_CLICK" | "UPSELL_REMINDER_CLICK" | "VIP_CLICK" | "OPT_OUT" | "DIRECT_MESSAGE" | "CALL" | "FOLLOW" | "SOCIAL_ENGAGEMENT" | "WAITLIST_SIGNUP" | "SECONDARY_LISTING_CREATED" | "ABANDONED_CART_CLICK" | "TICKET_SALES_CLICK" | "ABANDONED_CART_CREATED" | "ABANDONED_CART_UPDATED" | "FORM_SUBMISSION" | "QUESTION_RESPONSE";
                     /**
                      * Format: date-time
                      * @description When marketing consent was granted, in ISO 8601 with an explicit UTC offset.
@@ -2126,7 +2126,7 @@ export interface operations {
                              * @description The action represented by the conversion.
                              * @enum {string}
                              */
-                            action: "PURCHASE" | "STORE_PURCHASE" | "TICKET_PURCHASE" | "CHECK_IN" | "ADD_TO_CART" | "LINK_CLICK" | "UPSELL_CLICK" | "UPSELL_REMINDER_CLICK" | "VIP_CLICK" | "RSVP" | "OPT_OUT" | "DIRECT_MESSAGE" | "CALL" | "FOLLOW" | "SOCIAL_ENGAGEMENT" | "WAITLIST_SIGNUP" | "SECONDARY_LISTING_CREATED" | "ABANDONED_CART_CLICK" | "TICKET_SALES_CLICK" | "ABANDONED_CART_CREATED" | "ABANDONED_CART_UPDATED" | "FORM_SUBMISSION" | "QUESTION_RESPONSE";
+                            action: "PURCHASE" | "STORE_PURCHASE" | "CHECK_IN" | "ADD_TO_CART" | "LINK_CLICK" | "UPSELL_CLICK" | "UPSELL_REMINDER_CLICK" | "VIP_CLICK" | "RSVP" | "OPT_OUT" | "DIRECT_MESSAGE" | "CALL" | "FOLLOW" | "SOCIAL_ENGAGEMENT" | "WAITLIST_SIGNUP" | "SECONDARY_LISTING_CREATED" | "ABANDONED_CART_CLICK" | "TICKET_SALES_CLICK" | "ABANDONED_CART_CREATED" | "ABANDONED_CART_UPDATED" | "FORM_SUBMISSION" | "QUESTION_RESPONSE";
                             /**
                              * Format: date-time
                              * @description Optional marketing-consent time.

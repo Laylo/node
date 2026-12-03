@@ -10,8 +10,8 @@ import { Conversions } from "../conversions.js";
 import { bodyOf, fakeContext, headersOf, json } from "./harness.js";
 
 const conversion = (overrides: Partial<Conversion> = {}): Conversion => ({
-  action: "TICKET_PURCHASE",
-  id: "creator_123:TICKET_PURCHASE:vip_ticket",
+  action: "PURCHASE",
+  id: "creator_123:PURCHASE:vip_ticket",
   name: "VIP ticket",
   ...overrides,
 });
@@ -40,13 +40,13 @@ describe("Conversions", () => {
       });
 
       await new Conversions(context).list({
-        action: "TICKET_PURCHASE",
+        action: "PURCHASE",
         relatedProductId: "drop_123",
       });
 
       const [call] = apiCalls();
       expect(call?.url).toBe(
-        "https://api.example.test/api/v1/conversions?action=TICKET_PURCHASE&relatedProductId=drop_123",
+        "https://api.example.test/api/v1/conversions?action=PURCHASE&relatedProductId=drop_123",
       );
     });
 
@@ -56,12 +56,12 @@ describe("Conversions", () => {
       });
 
       await new Conversions(context).list({
-        action: ["TICKET_PURCHASE", "RSVP"],
+        action: ["PURCHASE", "RSVP"],
       });
 
       const [call] = apiCalls();
       expect(call?.url).toBe(
-        "https://api.example.test/api/v1/conversions?action=TICKET_PURCHASE&action=RSVP",
+        "https://api.example.test/api/v1/conversions?action=PURCHASE&action=RSVP",
       );
     });
 
@@ -136,17 +136,14 @@ describe("Conversions", () => {
       });
 
       await new Conversions(context).counts.list({
-        action: ["TICKET_PURCHASE", "RSVP"],
+        action: ["PURCHASE", "RSVP"],
         startDate: new Date("2026-08-27T00:00:00.000Z"),
         endDate: new Date("2026-08-29T00:00:00.000Z"),
       });
 
       const [call] = apiCalls();
       const url = new URL(call?.url ?? "");
-      expect(url.searchParams.getAll("action")).toEqual([
-        "TICKET_PURCHASE",
-        "RSVP",
-      ]);
+      expect(url.searchParams.getAll("action")).toEqual(["PURCHASE", "RSVP"]);
       expect(url.searchParams.get("startDate")).toBe(
         "2026-08-27T00:00:00.000Z",
       );
@@ -228,7 +225,7 @@ describe("Conversions", () => {
     const trackedBody = {
       status: "success",
       tracked: {
-        action: "TICKET_PURCHASE",
+        action: "PURCHASE",
         metadata: { uniqueId: "order_123", currency: "USD", totalPrice: 59.5 },
         name: "VIP ticket",
         timestamp: "2026-08-25T12:30:00.000Z",
@@ -242,7 +239,7 @@ describe("Conversions", () => {
       });
 
       const receipt = await new Conversions(context).events.track({
-        action: "TICKET_PURCHASE",
+        action: "PURCHASE",
         name: "VIP ticket",
         timestamp: "2026-08-25T12:30:00.000Z",
         metadata: { uniqueId: "order_123", currency: "USD", totalPrice: 59.5 },
@@ -268,7 +265,7 @@ describe("Conversions", () => {
       });
 
       await new Conversions(context).events.track({
-        action: "TICKET_PURCHASE",
+        action: "PURCHASE",
         name: "VIP ticket",
         timestamp: new Date("2026-08-25T12:30:00.000Z"),
         metadata: { uniqueId: "order_123" },
@@ -286,7 +283,7 @@ describe("Conversions", () => {
 
       const failure: unknown = await new Conversions(context).events
         .track({
-          action: "TICKET_PURCHASE",
+          action: "PURCHASE",
           name: "VIP ticket",
           timestamp: new Date("not a date"),
           metadata: { uniqueId: "order_123" },
@@ -310,7 +307,7 @@ describe("Conversions", () => {
 
       const failure: unknown = await new Conversions(context).events
         .track({
-          action: "TICKET_PURCHASE",
+          action: "PURCHASE",
           name: "",
           timestamp: "2026-08-25T12:30:00.000Z",
           metadata: { uniqueId: "order_123" },
@@ -331,7 +328,7 @@ describe("Conversions", () => {
       );
 
       const receipt = await new Conversions(context).events.track({
-        action: "TICKET_PURCHASE",
+        action: "PURCHASE",
         name: "VIP ticket",
         timestamp: "2026-08-25T12:30:00.000Z",
         metadata: { uniqueId: "order_123" },

@@ -40,7 +40,6 @@ describe("record aliases", () => {
 
   test("ConversionAction is a string literal union, not an enum", () => {
     expectTypeOf<"PURCHASE">().toMatchTypeOf<ConversionAction>();
-    expectTypeOf<"TICKET_PURCHASE">().toMatchTypeOf<ConversionAction>();
     expectTypeOf<ConversionAction>().toMatchTypeOf<string>();
     expectTypeOf<"NOT_AN_ACTION">().not.toMatchTypeOf<ConversionAction>();
   });

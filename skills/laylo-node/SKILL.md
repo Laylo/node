@@ -246,7 +246,7 @@ Common mappings:
 - "How many SMS subscribers in California signed up this year?" →
   `fans.segments.count({ signUpType: "sms", locations: [{ country: "US", state: "CA" }], signedUpAfter: "2026-01-01T00:00:00Z" })`
 - "Is fan@example.com still subscribed?" → `fans.isSubscribed({ email })`
-- "Ticket sales this week?" → `conversions.counts.list({ action: "TICKET_PURCHASE", startDate })`
+- "Ticket sales this week?" → `conversions.counts.list({ action: "PURCHASE", startDate })`
 - "Which artists can I act as?" → `customers.list()`, then
   `laylo.forCustomer({ creatorId: id })` for each (integrator credentials
   only)
