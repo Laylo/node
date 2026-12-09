@@ -21,14 +21,15 @@ trailing `RequestOptions` (`apiKey`, `creatorId`, `signal`, `timeoutMs`,
 | -------------------------------------------- | ----------------------------------------------------------------- |
 | `keys.verify()`                              | Is this customer API key valid?                                   |
 | `customers.list()`                           | Which accounts sit under my integration's own account? (\*)       |
-| `drops.list()`                               | What active public drops does the customer have?                  |
+| `drops.list()`                               | What public drops does the customer have, past and upcoming?      |
 | `conversions.list(params?)`                  | What conversion definitions exist (tickets, merch, RSVPs, …)?     |
-| `conversions.counts.list(params?)`           | How many conversion events per action over a window, by day?      |
+| `conversions.counts.list(params?)`           | How many conversion events and how much revenue, per action?      |
 | `conversions.events.track(event)`            | Record a purchase, check-in, click, etc. for a fan (write)        |
 | `fans.isSubscribed(contact)`                 | Does this email or phone currently subscribe?                     |
 | `fans.isUnsubscribed(contact)`               | Did this contact subscribe once and later unsubscribe?            |
 | `fans.segments.count(filters)`               | How many fans match a segment (channel, drops, place, date)?      |
 | `fans.subscribe(fan)`                        | Subscribe a fan by email and/or phone, optionally RSVP (write)    |
+| `messages.list(params?)`                     | Which segment messages went out, or are scheduled to?             |
 | `messages.sms.send(sms)`                     | Text up to 200 subscribed phone numbers (write)                   |
 | `messages.segments.send(input)`              | Text or email every fan in a segment, now (write)                 |
 | `messages.segments.schedule(input)`          | Text or email a segment at a set local time (write)               |
@@ -60,8 +61,12 @@ call you haven't seen here. The ones that are easiest to get wrong:
   `"email"`), `dropIds`, `excludedDropIds`, `conversionIds`,
   `excludedConversionIds`, `locations`, `excludedLocations`, `signedUpAfter`
   (inclusive), `signedUpBefore` (exclusive). It resolves to a plain `number`.
-- `conversions.counts.list` takes `action`, `startDate`, `endDate`, and
-  resolves to `{ startDate, endDate, counts: [{ action, total, series }] }`.
+- `conversions.counts.list` takes `action`, `productId`, `startDate`,
+  `endDate`, and `interval` (`"day"`, `"week"`, or `"month"`), and resolves
+  to `{ startDate, endDate, interval, counts: [{ action, total, revenue, series }] }`.
+- `messages.list` takes `status` (`"sent"`, the default, or `"scheduled"`),
+  `cursor`, and `limit` (up to 200), and resolves to
+  `{ data: { messages }, page_info: { has_more, next_cursor } }`.
 - `fans.isSubscribed` and `fans.isUnsubscribed` resolve to a plain `boolean`
   for one contact. Given an array of up to 500 (`{ phone: [...] }` or
   `{ email: [...] }`), they resolve to a `boolean[]` in the same order.
@@ -242,7 +247,9 @@ console.log(report.counts);
 
 Common mappings:
 
-- "Which drops are live?" → `drops.list()`
+- "Which drops are live?" → `drops.list()`, then keep those whose `endDate`
+  is still ahead
+- "What's scheduled to go out?" → `messages.list({ status: "scheduled" })`
 - "How many SMS subscribers in California signed up this year?" →
   `fans.segments.count({ signUpType: "sms", locations: [{ country: "US", state: "CA" }], signedUpAfter: "2026-01-01T00:00:00Z" })`
 - "Is fan@example.com still subscribed?" → `fans.isSubscribed({ email })`

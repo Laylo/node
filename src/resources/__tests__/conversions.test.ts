@@ -125,11 +125,12 @@ describe("Conversions", () => {
         startDate: "2026-08-27T00:00:00Z",
         endDate: "2026-08-29T00:00:00Z",
         interval: "week",
+        productId: "drop_123",
       });
 
       const [call] = apiCalls();
       expect(call?.url).toBe(
-        "https://api.example.test/api/v1/conversions/counts?action=RSVP&startDate=2026-08-27T00%3A00%3A00Z&endDate=2026-08-29T00%3A00%3A00Z&interval=week",
+        "https://api.example.test/api/v1/conversions/counts?action=RSVP&startDate=2026-08-27T00%3A00%3A00Z&endDate=2026-08-29T00%3A00%3A00Z&interval=week&productId=drop_123",
       );
     });
 

@@ -171,8 +171,8 @@ type QueryOf<Operation> = Operation extends {
 export type CustomerAccount = SuccessJson<operations["customers.list"]>[number];
 
 /**
- * Conversion event counts per action over a reporting window, with a daily
- * series for each action.
+ * Conversion event counts and recorded revenue per action over a reporting
+ * window, with a series for each action bucketed by `interval`.
  * @see https://developers.laylo.com/api-reference/conversions/conversions.counts.list
  */
 export type ConversionCountsReport = SuccessJson<
@@ -181,13 +181,16 @@ export type ConversionCountsReport = SuccessJson<
 
 /**
  * Conversion events for one action across the reporting window. Counts are
- * events, not distinct fans.
+ * events, not distinct fans. `revenue` is the order value recorded, keyed by
+ * ISO 4217 currency code and net of refunds; it is empty when none was
+ * recorded.
  * @see https://developers.laylo.com/api-reference/conversions/conversions.counts.list
  */
 export type ConversionCount = ConversionCountsReport["counts"][number];
 
 /**
- * The number of conversion events counted on one day of the window.
+ * The number of conversion events counted in one bucket of the window: a
+ * day, week, or month, per the report's `interval`.
  * @see https://developers.laylo.com/api-reference/conversions/conversions.counts.list
  */
 export type ConversionCountBucket = ConversionCount["series"][number];

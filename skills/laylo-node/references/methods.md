@@ -94,7 +94,8 @@ milliseconds. Needs integrator credentials; with only an API key it throws
 
 ## drops.list()
 
-Returns the customer's active public drops:
+Returns the customer's public drops, newest first. Past drops are included,
+so compare `endDate` with now to tell upcoming from dropped:
 
 ```ts
 type Drop = {
@@ -123,11 +124,13 @@ param out to include every action.
 
 ## conversions.counts.list(params?)
 
-| Param       | Type                                     | Default            |
-| ----------- | ---------------------------------------- | ------------------ |
-| `action`    | `ConversionAction \| ConversionAction[]` | all actions        |
-| `startDate` | `Date \| string` (inclusive)             | 28 days before end |
-| `endDate`   | `Date \| string` (inclusive)             | now                |
+| Param       | Type                                      | Default            |
+| ----------- | ----------------------------------------- | ------------------ |
+| `action`    | `ConversionAction \| ConversionAction[]`  | all actions        |
+| `productId` | `string` (a drop and its multidrop stops) | the whole account  |
+| `startDate` | `Date \| string` (inclusive)              | 28 days before end |
+| `endDate`   | `Date \| string` (inclusive)              | now                |
+| `interval`  | `"day" \| "week" \| "month"`              | `"day"`            |
 
 Returns:
 
@@ -135,10 +138,12 @@ Returns:
 type ConversionCountsReport = {
   startDate: string; // the window actually applied, ISO UTC
   endDate: string;
+  interval: "day" | "week" | "month";
   counts: {
     action: ConversionAction;
     total: number;
-    series: { time: string; count: number }[]; // one per day, oldest first
+    revenue: Record<string, number>; // by ISO 4217 currency, net of refunds
+    series: { time: string; count: number }[]; // one per interval, oldest first
   }[];
 };
 ```
@@ -260,6 +265,38 @@ type SubscribeFanResponse = {
   rsvp?: { dropId: string; status: "confirmed" }; // only when dropId was given
 };
 ```
+
+## messages.list(params?)
+
+| Param    | Type                    | Default  |
+| -------- | ----------------------- | -------- |
+| `status` | `"sent" \| "scheduled"` | `"sent"` |
+| `cursor` | `string`                | none     |
+| `limit`  | `number` (1 to 200)     | 50       |
+
+Returns:
+
+```ts
+type MessagePage = {
+  data: {
+    messages: {
+      id: string; // pass to the message analytics endpoint
+      status: "sent" | "scheduled";
+      channels: string[]; // "sms", "email"
+      message: string | null;
+      emailSubject: string | null;
+      link: string | null;
+      sendAt: number; // epoch ms, when it went out or will
+      createdAt: number | null; // epoch ms
+    }[];
+  };
+  page_info: { has_more: boolean; next_cursor: string | null };
+};
+```
+
+Sent messages come newest first, scheduled ones soonest first. Pass
+`page_info.next_cursor` as `cursor` for the next page. One-off texts from
+`messages.sms.send` aren't listed.
 
 ## messages.sms.send(sms)
 

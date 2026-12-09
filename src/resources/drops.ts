@@ -8,10 +8,11 @@ import { APIResource } from "./base.js";
  */
 export class Drops extends APIResource {
   /**
-   * Lists the customer's active public drops as a bare array. `createdAt` and
-   * `endDate` are Unix epoch milliseconds, not ISO strings.
+   * Lists the customer's public drops, newest first, as a bare array. Past
+   * drops are included; check `endDate` to tell upcoming from dropped.
+   * `createdAt` and `endDate` are Unix epoch milliseconds, not ISO strings.
    * @param options Per-call overrides.
-   * @returns The customer's active public drops.
+   * @returns The customer's public drops.
    * @example
    * ```ts
    * const drops = await laylo.drops.list();

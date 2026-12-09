@@ -72,7 +72,9 @@ and the two name fields may be `null`.
 
 ## GET /v1/drops
 
-The customer's active public drops.
+The customer's public drops, newest first, past drops included. Optional
+query: `status` (`upcoming`, `dropped`, or `all`, the default), `visibility`
+(`public`, the default, `draft`, or `all`), `limit`, and `offset`.
 
 ```json
 [
@@ -113,16 +115,20 @@ The customer's active public drops.
 | Query       | Notes                                                   |
 | ----------- | ------------------------------------------------------- |
 | `action`    | Repeatable. Omit for every action.                      |
+| `productId` | Only this drop and its multidrop stops.                 |
 | `startDate` | ISO 8601, inclusive. Default: 28 days before `endDate`. |
 | `endDate`   | ISO 8601, inclusive. Default: now.                      |
+| `interval`  | `day` (default), `week` (Mon to Sun), or `month`.       |
 
 ```json
 {
   "startDate": "2026-08-27T00:00:00.000Z",
   "endDate": "2026-08-29T00:00:00.000Z",
+  "interval": "day",
   "counts": [
     {
       "action": "RSVP",
+      "revenue": {},
       "total": 52,
       "series": [
         { "time": "2026-08-27T07:00:00.000Z", "count": 40 },
@@ -133,8 +139,9 @@ The customer's active public drops.
 }
 ```
 
-There is one series entry per day, oldest first, including zero days. Days
-follow the Pacific calendar. Actions with no events are omitted. Counts are
+There is one series entry per interval, oldest first, including empty ones,
+on the Pacific calendar. `revenue` is the order value recorded, keyed by ISO
+4217 currency code and net of refunds; it is `{}` when none was recorded. Actions with no events are omitted. Counts are
 events, not distinct fans.
 
 ## POST /v1/conversions/events
@@ -288,6 +295,38 @@ refreshes their record and clears any earlier unsubscribe.
 
 `emailFanId` and `phoneFanId` are present for the contacts that subscribed,
 `rejected` only on a partial success, and `rsvp` only when `dropId` was sent. Contact details are never returned.
+
+## GET /v1/messages
+
+| Query    | Notes                                                    |
+| -------- | -------------------------------------------------------- |
+| `status` | `sent` (default, newest first) or `scheduled` (soonest). |
+| `cursor` | `page_info.next_cursor` from the previous page.          |
+| `limit`  | 1 to 200. Default: 50.                                   |
+
+```json
+{
+  "data": {
+    "messages": [
+      {
+        "id": "message_456",
+        "status": "sent",
+        "channels": ["sms"],
+        "message": "Tickets are live now.",
+        "emailSubject": null,
+        "link": "https://laylo.com/example",
+        "sendAt": 1795442400000,
+        "createdAt": 1795400000000
+      }
+    ]
+  },
+  "page_info": { "has_more": false, "next_cursor": null }
+}
+```
+
+Segment messages only; one-off texts from `POST /v1/messages/sms` aren't
+listed. `sendAt` and `createdAt` are epoch ms. Pass an `id` to
+`GET /v1/messages/:messageId/analytics` for its results.
 
 ## POST /v1/messages/sms
 

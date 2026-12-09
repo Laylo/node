@@ -22,14 +22,15 @@ are in [references/endpoints.md](references/endpoints.md).
 | `POST /v1/auth/token`                   | Mint a bearer token from the integrator credentials             |
 | `GET /v1/keys/verify`                   | Is this customer API key valid?                                 |
 | `GET /v1/customers`                     | Which accounts sit under my integration's own account? (\*)     |
-| `GET /v1/drops`                         | What active public drops does the customer have?                |
+| `GET /v1/drops`                         | What public drops does the customer have, past and upcoming?    |
 | `GET /v1/conversions`                   | What conversion definitions exist (tickets, merch, RSVPs, …)?   |
-| `GET /v1/conversions/counts`            | How many conversion events per action over a window, by day?    |
+| `GET /v1/conversions/counts`            | How many conversion events and how much revenue, per action?    |
 | `POST /v1/conversions/events`           | Record a purchase, check-in, click, etc. for a fan (write)      |
 | `POST /v1/fans/subscribed`              | Does this email or phone currently subscribe?                   |
 | `POST /v1/fans/unsubscribed`            | Did this contact subscribe once and later unsubscribe?          |
 | `GET /v1/fans/segments`                 | How many fans match a segment (channel, drops, place, date)?    |
 | `POST /v1/fans/subscriptions`           | Subscribe a fan by email and/or phone, optionally RSVP (write)  |
+| `GET /v1/messages`                      | Which segment messages went out, or are scheduled to?           |
 | `POST /v1/messages/sms`                 | Text up to 200 subscribed phone numbers (write)                 |
 | `POST /v1/messages/segments`            | Text or email every fan in a segment, now (write)               |
 | `POST /v1/messages/segments/scheduled`  | Text or email a segment at a set local time (write)             |
@@ -55,11 +56,13 @@ haven't seen here. The ones that are easiest to get wrong:
   `dropIds`, `excludedDropIds`, `conversionIds`, `excludedConversionIds`,
   `locations`, `excludedLocations`, `signedUpAfter` (inclusive),
   `signedUpBefore` (exclusive). Response: `{ "numberOfFans": 42 }`.
-- `GET /v1/conversions/counts` query: `action`, `startDate`, `endDate`.
-  Daily buckets start at midnight Pacific, so bound a calendar day or month
+- `GET /v1/conversions/counts` query: `action`, `productId`, `startDate`,
+  `endDate`, `interval` (`day`, `week`, or `month`). Daily buckets start at midnight Pacific, so bound a calendar day or month
   in Pacific time (`-07:00` in summer, `-08:00` in winter). A UTC window picks
   up an extra bucket for the day before.
-  Response: `{ startDate, endDate, counts: [{ action, total, series }] }`.
+  Response: `{ startDate, endDate, interval, counts: [{ action, total, revenue, series }] }`.
+- `GET /v1/messages` query: `status` (`sent`, the default, or `scheduled`),
+  `cursor`, `limit`. Response: `{ data: { messages }, page_info }`.
 - `POST /v1/fans/subscribed` returns `{ "isSubscribed": true }`, and
   `POST /v1/fans/unsubscribed` returns `{ "isUnsubscribed": false }`. Send
   `email` or `phone` as an array of up to 500 to get an array of booleans in
