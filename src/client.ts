@@ -434,9 +434,10 @@ export class Laylo {
   }
 
   /**
-   * @returns SMS sends to subscribed fans, `laylo.messages.sms.send()`, and
-   * messages to a fan segment, `laylo.messages.segments.send()` and
-   * `.schedule()`.
+   * @returns The customer's sent and scheduled messages,
+   * `laylo.messages.list()`, SMS sends to subscribed fans,
+   * `laylo.messages.sms.send()`, and messages to a fan segment,
+   * `laylo.messages.segments.send()` and `.schedule()`.
    */
   get messages(): Messages {
     return (this.messagesResource ??= new Messages(this.context()));

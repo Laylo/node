@@ -125,10 +125,14 @@ export class ConversionCounts extends APIResource {
   /**
    * Counts the customer's conversion events per action over a window,
    * mirroring the Fan Activity chart on the Laylo dashboard. Each entry
-   * carries a total and a daily series covering the whole window, oldest
-   * first, with days that follow the Pacific calendar. Actions with no events
-   * in the window are omitted. The window defaults to the last 28 days.
-   * @param params Optional action filter and window bounds.
+   * carries a total, the order value recorded per currency as `revenue`, and
+   * a series covering the whole window, oldest first. `interval` sets the
+   * bucket size, `"day"` (the default), `"week"`, or `"month"`, on the
+   * Pacific calendar. `productId` counts only one drop and its multidrop
+   * stops. Actions with no events in the window are omitted. The window
+   * defaults to the last 28 days.
+   * @param params Optional action and drop filters, window bounds, and
+   * bucket size.
    * @param options Per-call overrides.
    * @returns The applied window and one count per action with events in it.
    * @example
@@ -160,6 +164,8 @@ export class ConversionCounts extends APIResource {
           action: params?.action,
           startDate: isoTimestamp(params?.startDate, "startDate"),
           endDate: isoTimestamp(params?.endDate, "endDate"),
+          interval: params?.interval,
+          productId: params?.productId,
         },
       },
       options,

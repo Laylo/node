@@ -333,7 +333,8 @@ is the one exception — it only accepts `signal`).
 ### `drops`
 
 - [`drops.list(options?)`](https://developers.laylo.com/api-reference/drops/drops.list) —
-  lists the customer's active public drops.
+  lists the customer's public drops, newest first. Past drops are included;
+  check `endDate` to tell upcoming from dropped.
 
   ```ts
   import Laylo from "@laylo.com/node";
@@ -374,10 +375,12 @@ is the one exception — it only accepts `signal`).
 
 - [`conversions.counts.list(params?, options?)`](https://developers.laylo.com/api-reference/conversions/conversions.counts.list) —
   counts the customer's conversion events per action over a window, with a
-  daily series for each, the way the dashboard's Fan Activity chart does.
-  Filter by `action` and bound the window with `startDate` and `endDate`,
-  which accept a `Date` or an ISO 8601 string carrying an explicit UTC
-  offset. The window defaults to the last 28 days.
+  series for each and the order value recorded per currency as `revenue`,
+  the way the dashboard's Fan Activity chart does. Filter by `action` or by
+  one drop with `productId`, and bound the window with `startDate` and
+  `endDate`, which accept a `Date` or an ISO 8601 string carrying an
+  explicit UTC offset. `interval` sets the bucket size: `"day"` (the
+  default), `"week"`, or `"month"`. The window defaults to the last 28 days.
 
   ```ts
   import Laylo from "@laylo.com/node";
@@ -524,6 +527,32 @@ is the one exception — it only accepts `signal`).
   ```
 
 ### `messages`
+
+- [`messages.list(params?, options?)`](https://developers.laylo.com/api-reference/messages/messages.list) —
+  lists the customer's segment messages one page at a time. `status: "sent"`
+  (the default) lists messages that went out, newest first; `"scheduled"`
+  lists messages waiting to send, soonest first. It resolves to
+  `{ data: { messages }, page_info }`; pass `page_info.next_cursor` as
+  `cursor` for the next page. `limit` defaults to 50 and caps at 200. One-off
+  texts from `messages.sms.send` aren't listed.
+
+  ```ts
+  import Laylo from "@laylo.com/node";
+
+  const laylo = new Laylo({ apiKey: process.env.LAYLO_API_KEY });
+
+  let cursor: string | undefined;
+  do {
+    const { data, page_info } = await laylo.messages.list({
+      status: "scheduled",
+      cursor,
+    });
+    for (const { id, sendAt } of data.messages) {
+      console.log(id, new Date(sendAt));
+    }
+    cursor = page_info.next_cursor ?? undefined;
+  } while (cursor);
+  ```
 
 - [`messages.sms.send(sms, options?)`](https://developers.laylo.com/api-reference/messages/messages.sms.send) —
   texts `message` from the customer's Laylo number to `to`, one E.164 phone

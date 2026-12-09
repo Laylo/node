@@ -171,8 +171,8 @@ type QueryOf<Operation> = Operation extends {
 export type CustomerAccount = SuccessJson<operations["customers.list"]>[number];
 
 /**
- * Conversion event counts per action over a reporting window, with a daily
- * series for each action.
+ * Conversion event counts and recorded revenue per action over a reporting
+ * window, with a series for each action bucketed by `interval`.
  * @see https://developers.laylo.com/api-reference/conversions/conversions.counts.list
  */
 export type ConversionCountsReport = SuccessJson<
@@ -181,13 +181,16 @@ export type ConversionCountsReport = SuccessJson<
 
 /**
  * Conversion events for one action across the reporting window. Counts are
- * events, not distinct fans.
+ * events, not distinct fans. `revenue` is the order value recorded, keyed by
+ * ISO 4217 currency code and net of refunds; it is empty when none was
+ * recorded.
  * @see https://developers.laylo.com/api-reference/conversions/conversions.counts.list
  */
 export type ConversionCount = ConversionCountsReport["counts"][number];
 
 /**
- * The number of conversion events counted on one day of the window.
+ * The number of conversion events counted in one bucket of the window: a
+ * day, week, or month, per the report's `interval`.
  * @see https://developers.laylo.com/api-reference/conversions/conversions.counts.list
  */
 export type ConversionCountBucket = ConversionCount["series"][number];
@@ -321,6 +324,30 @@ export type SegmentMessage = SuccessJson<operations["messages.segments.send"]>;
  * @see https://developers.laylo.com/records/segment-message-estimate
  */
 export type SegmentMessageEstimate = SegmentMessage["estimate"];
+
+/**
+ * A page of the customer's segment messages: `data.messages` and
+ * `page_info`. Pass `page_info.next_cursor` as `cursor` to get the next page;
+ * it is null on the last one.
+ * @see https://developers.laylo.com/api-reference/messages/messages.list
+ */
+export type MessagePage = SuccessJson<operations["messages.list"]>;
+
+/**
+ * One segment message the customer sent or scheduled. Pass its `id` to the
+ * message analytics endpoint for its results. `sendAt` and `createdAt` are
+ * Unix epoch milliseconds.
+ * @see https://developers.laylo.com/records/message-summary
+ */
+export type MessageSummary = MessagePage["data"]["messages"][number];
+
+/**
+ * Query for listing messages: `status` (`"sent"`, the default, or
+ * `"scheduled"`), a `cursor` from a previous page, and a page `limit` of up
+ * to 200.
+ * @see https://developers.laylo.com/api-reference/messages/messages.list
+ */
+export type ListMessagesParams = QueryOf<operations["messages.list"]>;
 
 /**
  * Message credits a customer used over a window of UTC days, per channel,

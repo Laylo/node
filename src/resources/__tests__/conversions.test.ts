@@ -83,9 +83,11 @@ describe("Conversions", () => {
     const report: ConversionCountsReport = {
       startDate: "2026-08-27T00:00:00.000Z",
       endDate: "2026-08-29T00:00:00.000Z",
+      interval: "day",
       counts: [
         {
           action: "RSVP",
+          revenue: {},
           total: 52,
           series: [
             { time: "2026-08-27T07:00:00.000Z", count: 40 },
@@ -122,11 +124,13 @@ describe("Conversions", () => {
         action: "RSVP",
         startDate: "2026-08-27T00:00:00Z",
         endDate: "2026-08-29T00:00:00Z",
+        interval: "week",
+        productId: "drop_123",
       });
 
       const [call] = apiCalls();
       expect(call?.url).toBe(
-        "https://api.example.test/api/v1/conversions/counts?action=RSVP&startDate=2026-08-27T00%3A00%3A00Z&endDate=2026-08-29T00%3A00%3A00Z",
+        "https://api.example.test/api/v1/conversions/counts?action=RSVP&startDate=2026-08-27T00%3A00%3A00Z&endDate=2026-08-29T00%3A00%3A00Z&interval=week&productId=drop_123",
       );
     });
 
