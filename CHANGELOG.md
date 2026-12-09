@@ -1,5 +1,12 @@
 # @laylo.com/node
 
+## 0.12.0
+
+### Minor Changes
+
+- e3245cb: Add `messages.list()` for `GET /v1/messages`, which pages through the customer's sent or scheduled segment messages. Exports the `MessagePage`, `MessageSummary`, and `ListMessagesParams` types. Types are regenerated from the current API spec, which adds `revenue` to each `ConversionCount`, `interval` to `ConversionCountsReport`, and `interval` (`"day"`, `"week"`, or `"month"`) and `productId` (one drop and its multidrop stops) options to `conversions.counts.list()`. The `drops.list()` docs now say it returns past drops as well as upcoming ones, which is what the API does.
+- f383fe2: Remove `TICKET_PURCHASE` from `ConversionAction`. The API no longer accepts it; track ticket sales with `PURCHASE`.
+
 ## 0.11.0
 
 ### Minor Changes
