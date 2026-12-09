@@ -323,6 +323,30 @@ export type SegmentMessage = SuccessJson<operations["messages.segments.send"]>;
 export type SegmentMessageEstimate = SegmentMessage["estimate"];
 
 /**
+ * A page of the customer's segment messages: `data.messages` and
+ * `page_info`. Pass `page_info.next_cursor` as `cursor` to get the next page;
+ * it is null on the last one.
+ * @see https://developers.laylo.com/api-reference/messages/messages.list
+ */
+export type MessagePage = SuccessJson<operations["messages.list"]>;
+
+/**
+ * One segment message the customer sent or scheduled. Pass its `id` to the
+ * message analytics endpoint for its results. `sendAt` and `createdAt` are
+ * Unix epoch milliseconds.
+ * @see https://developers.laylo.com/records/message-summary
+ */
+export type MessageSummary = MessagePage["data"]["messages"][number];
+
+/**
+ * Query for listing messages: `status` (`"sent"`, the default, or
+ * `"scheduled"`), a `cursor` from a previous page, and a page `limit` of up
+ * to 200.
+ * @see https://developers.laylo.com/api-reference/messages/messages.list
+ */
+export type ListMessagesParams = QueryOf<operations["messages.list"]>;
+
+/**
  * Message credits a customer used over a window of UTC days, per channel,
  * with a series bucketed by day, week, or month. Priced at the customer's
  * current `rates`. It is usage, not an invoice: the window isn't tied to the

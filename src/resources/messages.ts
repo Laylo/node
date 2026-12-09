@@ -3,6 +3,8 @@ import { LayloConfigurationError } from "../core/errors.js";
 import type { RequestOptions } from "../core/request-options.js";
 import { isoSignUpBounds, type WithDateSignUpBounds } from "../core/time.js";
 import type {
+  ListMessagesParams,
+  MessagePage,
   MessageSegment,
   ScheduleSegmentMessageRequest,
   SegmentMessage,
@@ -276,7 +278,8 @@ export class SegmentMessages extends APIResource {
 }
 
 /**
- * Messaging operations, exposed as `laylo.messages`.
+ * Messaging operations, exposed as `laylo.messages`: list sent and scheduled
+ * messages, and send them.
  * @see https://developers.laylo.com/guides/sms
  */
 export class Messages extends APIResource {
@@ -297,5 +300,49 @@ export class Messages extends APIResource {
     super(context);
     this.sms = new SmsMessages(context);
     this.segments = new SegmentMessages(context);
+  }
+
+  /**
+   * Lists the customer's segment messages, one page at a time. `status`
+   * `"sent"` (the default) lists messages that went out, newest first;
+   * `"scheduled"` lists messages waiting to send, soonest first. One-off
+   * texts from `laylo.messages.sms.send()` aren't listed. Pass
+   * `page_info.next_cursor` as `cursor` to get the next page.
+   * @param params Optional status, cursor, and page size (default 50, up to
+   * 200).
+   * @param options Per-call overrides.
+   * @returns A page of messages and its `page_info`.
+   * @example
+   * ```ts
+   * let cursor: string | undefined;
+   * do {
+   *   const { data, page_info } = await laylo.messages.list({
+   *     status: "scheduled",
+   *     cursor,
+   *   });
+   *   for (const { id, sendAt } of data.messages) {
+   *     console.log(id, new Date(sendAt));
+   *   }
+   *   cursor = page_info.next_cursor ?? undefined;
+   * } while (cursor);
+   * ```
+   * @see https://developers.laylo.com/api-reference/messages/messages.list
+   */
+  async list(
+    params?: ListMessagesParams,
+    options?: RequestOptions,
+  ): Promise<MessagePage> {
+    return this.request<MessagePage>(
+      {
+        method: "GET",
+        path: "/v1/messages",
+        query: {
+          status: params?.status,
+          cursor: params?.cursor,
+          limit: params?.limit,
+        },
+      },
+      options,
+    );
   }
 }

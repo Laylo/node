@@ -160,6 +160,7 @@ export class ConversionCounts extends APIResource {
           action: params?.action,
           startDate: isoTimestamp(params?.startDate, "startDate"),
           endDate: isoTimestamp(params?.endDate, "endDate"),
+          interval: params?.interval,
         },
       },
       options,

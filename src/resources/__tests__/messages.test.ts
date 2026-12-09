@@ -6,6 +6,7 @@ import {
   ServerError,
 } from "../../core/errors.js";
 import type {
+  MessagePage,
   SegmentMessage,
   SendSmsRequest,
   SendSmsResponse,
@@ -19,6 +20,57 @@ const sent: SendSmsResponse = {
 };
 
 describe("Messages", () => {
+  describe("list", () => {
+    const page: MessagePage = {
+      data: {
+        messages: [
+          {
+            channels: ["sms"],
+            createdAt: 1_795_400_000_000,
+            emailSubject: null,
+            id: "message_456",
+            link: "https://laylo.com/example",
+            message: "Tickets are live now.",
+            sendAt: 1_795_442_400_000,
+            status: "sent",
+          },
+        ],
+      },
+      page_info: { has_more: true, next_cursor: "cursor-2" },
+    };
+
+    it("issues GET /v1/messages with no query when called bare", async () => {
+      const { context, apiCalls } = fakeContext([json(200, page)], {
+        apiKey: "customer-key-1",
+      });
+
+      const result = await new Messages(context).list();
+
+      expect(result).toEqual(page);
+      expectTypeOf(result).toEqualTypeOf<MessagePage>();
+      const [call] = apiCalls();
+      expect(call?.url).toBe("https://api.example.test/api/v1/messages");
+      expect(call?.init.method).toBe("GET");
+    });
+
+    it("sends status, cursor, and limit as query parameters", async () => {
+      const { context, apiCalls } = fakeContext([json(200, page)], {
+        apiKey: "customer-key-1",
+      });
+
+      await new Messages(context).list({
+        status: "scheduled",
+        cursor: "cursor-2",
+        limit: 10,
+      });
+
+      const [call] = apiCalls();
+      expect(call?.url).toBe(
+        "https://api.example.test/api/v1/messages?status=scheduled&cursor=cursor-2&limit=10",
+      );
+    });
+  });
+
   describe("sms.send", () => {
     it("issues POST /v1/messages/sms and returns the response as is", async () => {
       const { context, apiCalls } = fakeContext([json(200, sent)], {

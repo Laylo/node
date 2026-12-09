@@ -126,8 +126,42 @@ export type paths = {
             path?: never;
             cookie?: never;
         };
-        /** List public drops */
+        /** List drops */
         get: operations["drops.list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/drops/{dropId}/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get drop analytics */
+        get: operations["drops.analytics.get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/drops/{dropId}/stops/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get multidrop stop analytics */
+        get: operations["drops.stops.analytics.get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -204,6 +238,23 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/v1/integration/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get integration checklist progress */
+        get: operations["integration.checklist.get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/keys/verify": {
         parameters: {
             query?: never;
@@ -213,6 +264,40 @@ export type paths = {
         };
         /** Verify customer API credentials */
         get: operations["keys.verify"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List messages */
+        get: operations["messages.list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/messages/{messageId}/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get message analytics */
+        get: operations["messages.analytics.get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -266,6 +351,57 @@ export type paths = {
         put?: never;
         /** Send an SMS message */
         post: operations["messages.sms.send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/messages/sms/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List SMS conversations */
+        get: operations["messages.sms.conversations.list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/messages/sms/conversations/{fanId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an SMS conversation */
+        get: operations["messages.sms.conversations.get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/messages/sms/conversations/{fanId}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reply to a fan's text */
+        post: operations["messages.sms.conversations.reply"];
         delete?: never;
         options?: never;
         head?: never;
@@ -860,7 +996,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have. */
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1381,7 +1517,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have. */
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1584,7 +1720,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have. */
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1722,13 +1858,23 @@ export interface operations {
                  */
                 action?: ("PURCHASE" | "STORE_PURCHASE" | "CHECK_IN" | "ADD_TO_CART" | "LINK_CLICK" | "UPSELL_CLICK" | "UPSELL_REMINDER_CLICK" | "VIP_CLICK" | "OPT_OUT" | "DIRECT_MESSAGE" | "CALL" | "FOLLOW" | "SOCIAL_ENGAGEMENT" | "WAITLIST_SIGNUP" | "SECONDARY_LISTING_CREATED" | "ABANDONED_CART_CLICK" | "TICKET_SALES_CLICK" | "ABANDONED_CART_CREATED" | "ABANDONED_CART_UPDATED" | "FORM_SUBMISSION" | "QUESTION_RESPONSE")[];
                 /**
-                 * @description End of the window (inclusive). Defaults to now.
-                 * @example 2026-08-29T00:00:00Z
+                 * @description End of the window (inclusive). Defaults to now. Counts are kept per Pacific hour, so the window runs to the end of this hour; a window ending exactly at midnight includes that midnight hour.
+                 * @example 2026-08-28T23:59:59-07:00
                  */
                 endDate?: string;
                 /**
-                 * @description Start of the window (inclusive). Defaults to 28 days before endDate.
-                 * @example 2026-08-01T00:00:00Z
+                 * @description Bucket size for each series: `day` (default), `week` (Monday to Sunday) or `month`, all on the Pacific calendar.
+                 * @example week
+                 */
+                interval?: "day" | "week" | "month";
+                /**
+                 * @description Only count conversions on this drop and its multidrop stops. The drop must belong to the customer; another account's drop returns 404.
+                 * @example drop_123
+                 */
+                productId?: string;
+                /**
+                 * @description Start of the window (inclusive). Defaults to 28 days before endDate. Counts are kept per Pacific hour, so the window starts at the beginning of this hour.
+                 * @example 2026-08-27T00:00:00-07:00
                  */
                 startDate?: string;
             };
@@ -1738,7 +1884,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Conversion event counts per action over the window, with a daily series for each. */
+            /** @description Conversion event counts and recorded revenue per action over the window, with a series for each. Counts come from Laylo's hourly and daily conversion totals, so the window's edges are rounded out to whole Pacific hours. Revenue is net of refunds and adjustments recorded as negative values. A conversion recorded in the Pacific midnight hour counts on the day it happened; reports from before this change sometimes put it on the day before. Any part of a window before 2025-01-17 is read from older per-conversion totals, which is slower for large accounts. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1749,6 +1895,9 @@ export interface operations {
                      *       "counts": [
                      *         {
                      *           "action": "PURCHASE",
+                     *           "revenue": {
+                     *             "USD": 240.5
+                     *           },
                      *           "series": [
                      *             {
                      *               "count": 3,
@@ -1763,6 +1912,10 @@ export interface operations {
                      *         },
                      *         {
                      *           "action": "STORE_PURCHASE",
+                     *           "revenue": {
+                     *             "GBP": 1800,
+                     *             "USD": 2150
+                     *           },
                      *           "series": [
                      *             {
                      *               "count": 40,
@@ -1776,8 +1929,9 @@ export interface operations {
                      *           "total": 52
                      *         }
                      *       ],
-                     *       "endDate": "2026-08-29T00:00:00.000Z",
-                     *       "startDate": "2026-08-27T00:00:00.000Z"
+                     *       "endDate": "2026-08-29T06:59:59.000Z",
+                     *       "interval": "day",
+                     *       "startDate": "2026-08-27T07:00:00.000Z"
                      *     }
                      */
                     "application/json": {
@@ -1789,13 +1943,20 @@ export interface operations {
                              * @enum {string}
                              */
                             action: "PURCHASE" | "STORE_PURCHASE" | "CHECK_IN" | "ADD_TO_CART" | "LINK_CLICK" | "UPSELL_CLICK" | "UPSELL_REMINDER_CLICK" | "VIP_CLICK" | "RSVP" | "OPT_OUT" | "DIRECT_MESSAGE" | "CALL" | "FOLLOW" | "SOCIAL_ENGAGEMENT" | "WAITLIST_SIGNUP" | "SECONDARY_LISTING_CREATED" | "ABANDONED_CART_CLICK" | "TICKET_SALES_CLICK" | "ABANDONED_CART_CREATED" | "ABANDONED_CART_UPDATED" | "FORM_SUBMISSION" | "QUESTION_RESPONSE";
-                            /** @description One entry per day across the whole window, oldest first, including days with no events. */
+                            /**
+                             * ConversionRevenue
+                             * @description Order value recorded on this action's conversions across the window, keyed by ISO 4217 currency code and rounded to cents. Empty when none was recorded.
+                             */
+                            revenue: {
+                                [key: string]: number;
+                            };
+                            /** @description One entry per day, week or month (see `interval`) across the whole window, oldest first, including buckets with no events. */
                             series: {
-                                /** @description Conversion events counted on this day. */
+                                /** @description Conversion events counted in this bucket. */
                                 count: number;
                                 /**
                                  * Format: date-time
-                                 * @description Start of the day, in ISO 8601 UTC. Days follow the Pacific calendar, as the Laylo dashboard does.
+                                 * @description Start of the bucket, in ISO 8601 UTC: the Pacific midnight starting the day, the Monday of the week, or the first of the month. Buckets follow the Pacific calendar, as the Laylo dashboard does, so the first and last week or month can start before or end after the window.
                                  */
                                 time: string;
                             }[];
@@ -1807,6 +1968,11 @@ export interface operations {
                          * @description End of the window that was applied, in ISO 8601 UTC.
                          */
                         endDate: string;
+                        /**
+                         * @description The bucket size each series uses.
+                         * @enum {string}
+                         */
+                        interval: "day" | "week" | "month";
                         /**
                          * Format: date-time
                          * @description Start of the window that was applied, in ISO 8601 UTC.
@@ -1863,7 +2029,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have. */
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2037,7 +2203,7 @@ export interface operations {
                         country?: string;
                         /** @description ISO 4217 currency code for `totalCost` or `totalPrice`, e.g. `USD`. */
                         currency?: string;
-                        /** @description Laylo drop the event relates to. */
+                        /** @description The Laylo drop the event relates to. A drop's `productId` is the same value as its `id` from GET /v1/drops, and the `dropId` used elsewhere in the API. */
                         productId?: string;
                         /** @description The fan's state or region. Optional, narrows the location match. */
                         state?: string;
@@ -2050,7 +2216,7 @@ export interface operations {
                     } & {
                         [key: string]: unknown;
                     };
-                    /** @description A non-empty, human-readable name for what the fan converted on, such as an event name (Summer Tour 2026 - Los Angeles) or a merch item name (Tour Hoodie). */
+                    /** @description A non-empty, human-readable name for what the fan converted on, such as an event name (Summer Tour 2026 - Los Angeles) or a merch item name (Tour Hoodie). The customer can segment fans by it in the Conversions tab when targeting a message in the Laylo app. Each `action` and `name` pair is its own conversion, so keep the name consistent across events for the same thing. */
                     name: string;
                     /** @description Optional integration session identifier. */
                     sessionId?: string;
@@ -2215,7 +2381,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have. */
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2403,7 +2569,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have. */
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2532,14 +2698,35 @@ export interface operations {
     };
     "drops.list": {
         parameters: {
-            query?: never;
+            query?: {
+                /**
+                 * @description Maximum number of drops to return, from 1 to 500. Defaults to no limit for `visibility=public` and to 500 for `draft` or `all`.
+                 * @example 50
+                 */
+                limit?: number;
+                /**
+                 * @description Number of drops to skip, for paging through results in the same order. Defaults to 0.
+                 * @example 50
+                 */
+                offset?: number;
+                /**
+                 * @description Filter by drop day. `upcoming` is drops whose endDate is still ahead, `dropped` is drops whose endDate has passed, and `all` includes drops with no drop day set. Defaults to `all`.
+                 * @example dropped
+                 */
+                status?: "upcoming" | "dropped" | "all";
+                /**
+                 * @description Filter by who can see the drop. `public` is drops shown on the artist's page, `draft` is drafts and private drops (such as private presales), and `all` is both. Defaults to `public`.
+                 * @example all
+                 */
+                visibility?: "public" | "draft" | "all";
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Active public drops belonging to the customer account. */
+            /** @description Drops belonging to the customer account, newest first. Deleted drops are never returned, and a multidrop's stops aren't listed separately. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2550,8 +2737,8 @@ export interface operations {
                      *       {
                      *         "createdAt": 1722500000000,
                      *         "description": "Limited edition vinyl.",
-                     *         "dropDayMessage": null,
-                     *         "endDate": null,
+                     *         "dropDayMessage": "The vinyl is live: https://example.com/shop",
+                     *         "endDate": 1723100000000,
                      *         "id": "drop_123",
                      *         "imageUrl": "https://cdn.example.com/drop.png",
                      *         "isMultidrop": false,
@@ -2582,6 +2769,30 @@ export interface operations {
                     }[];
                 };
             };
+            /** @description A query parameter is invalid, such as a status, visibility, limit or offset outside the allowed values. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "message": "Invalid 'status': must be one of upcoming, dropped, all"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The integrator credential or customer API key is invalid, or the customer named by X-Api-Key or X-Creator-Id could not be resolved to a Laylo account. */
             401: {
                 headers: {
@@ -2606,7 +2817,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have. */
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2718,6 +2929,552 @@ export interface operations {
                      *       "error": {
                      *         "code": "INTERNAL_ERROR",
                      *         "message": "An unexpected error occurred"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "drops.analytics.get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The drop's id, as returned by GET /v1/drops. For a multidrop stop, the stop's id.
+                 * @example drop_123
+                 */
+                dropId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One drop's results: page views, RSVPs, the drop-day message's reach and clicks, pre-saves, blocked bot sign-ups and attributed revenue. Works for live and past drops. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "clicks": 1200,
+                     *       "clickthroughRate": 8.4,
+                     *       "computedAt": "2026-11-23T20:00:00.000Z",
+                     *       "dropId": "drop_123",
+                     *       "endDate": 1795387747186,
+                     *       "messagesDelivered": 14286,
+                     *       "presaves": {
+                     *         "appleMusic": 3,
+                     *         "spotify": 211
+                     *       },
+                     *       "realFanBlocked": {
+                     *         "byReason": {
+                     *           "CAPTCHA_FAILED": 22,
+                     *           "SCORE_THRESHOLD_BLOCK": 30
+                     *         },
+                     *         "total": 52
+                     *       },
+                     *       "revenue": {
+                     *         "commerce": 1840.5,
+                     *         "commerceOrders": 23,
+                     *         "store": 312,
+                     *         "storeOrders": 9,
+                     *         "total": 2152.5,
+                     *         "totalOrders": 32
+                     *       },
+                     *       "rsvps": 2792,
+                     *       "uniqueRsvps": 2789,
+                     *       "uniqueViews": 3222,
+                     *       "upsellBuyers": 0
+                     *     }
+                     */
+                    "application/json": {
+                        /** @description Link clicks on the drop's link and drop-day message. Zero when the drop has no link or email template. */
+                        clicks: number;
+                        /** @description clicks as a percentage of messagesDelivered (12.5 is 12.5%). 0 when nothing was delivered. */
+                        clickthroughRate: number;
+                        /**
+                         * Format: date-time
+                         * @description When these numbers were calculated, in ISO 8601. Results are cached for up to an hour, or five minutes for anything sent or dropping in the last day.
+                         */
+                        computedAt: string;
+                        /** @description The drop's id. */
+                        dropId: string;
+                        /** @description The drop day, when the drop went or goes live, in Unix epoch milliseconds. Null when none is set. */
+                        endDate: number | null;
+                        /** @description Fans the drop-day message went to. Null until the drop-day message has been sent. */
+                        messagesDelivered: number | null;
+                        /**
+                         * Presaves
+                         * @description Music pre-saves collected through the drop.
+                         */
+                        presaves: {
+                            /** @description Apple Music pre-saves. */
+                            appleMusic: number;
+                            /** @description Spotify pre-saves. */
+                            spotify: number;
+                        };
+                        /** @description Sign-ups RealFan fraud protection blocked. Null when the counts couldn't be read. */
+                        realFanBlocked: {
+                            /** @description Blocked sign-ups per fraud check. */
+                            byReason: {
+                                [key: string]: number;
+                            };
+                            /** @description All blocked sign-ups. */
+                            total: number;
+                        } | null;
+                        /**
+                         * AnalyticsRevenue
+                         * @description Revenue attributed to this send in US dollars: tracked store orders plus ticketing (commerce) purchases from fans who received it. These are attributed purchases, so they don't equal the conversion counts.
+                         */
+                        revenue: {
+                            /** @description Ticketing and commerce revenue in USD. */
+                            commerce: number;
+                            /** @description Ticketing and commerce orders. */
+                            commerceOrders: number;
+                            /** @description Tracked store revenue in USD. */
+                            store: number;
+                            /** @description Tracked store orders. */
+                            storeOrders: number;
+                            /** @description store + commerce, in USD. */
+                            total: number;
+                            /** @description storeOrders + commerceOrders. */
+                            totalOrders: number;
+                        };
+                        /** @description RSVPs to the drop and its sub-drops, counting a fan once per sub-drop. */
+                        rsvps: number;
+                        /** @description Distinct fans who RSVPed. */
+                        uniqueRsvps: number;
+                        /** @description Distinct visitors to the drop page. */
+                        uniqueViews: number;
+                        /** @description Fans who bought an upsell offered on the drop. */
+                        upsellBuyers: number;
+                    };
+                };
+            };
+            /** @description The integrator credential or customer API key is invalid, or the customer named by X-Api-Key or X-Creator-Id could not be resolved to a Laylo account. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "message": "Invalid Customer API Key"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Customer account does not have a paid Laylo plan"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No route matches the requested path. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "message": "Route not found"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The path exists, but the HTTP method is not supported. */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "METHOD_NOT_ALLOWED",
+                     *         "message": "Method not allowed"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The rate limit for this integrator and customer pair, or for a customer calling with only their API key, is exceeded. */
+            429: {
+                headers: {
+                    /** @description Seconds until the current rate-limit window resets. */
+                    "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMIT_EXCEEDED",
+                     *         "details": {
+                     *           "retryAfter": 30
+                     *         },
+                     *         "message": "Too many requests. Please try again later."
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description An unexpected server error occurred. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "message": "An unexpected error occurred"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description A dependency this operation needs is briefly unavailable, so nothing was done. Retry with backoff. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "SERVICE_UNAVAILABLE",
+                     *         "message": "Couldn't estimate what this message would cost, so it wasn't sent. Try again shortly."
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "drops.stops.analytics.get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The multidrop's (tour's) id, as returned by GET /v1/drops.
+                 * @example drop_123
+                 */
+                dropId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description RSVPs, link clicks and blocked bot sign-ups for each stop of a multidrop (a tour or multi-date event), ordered by event date. Lists up to 250 stops; truncated says when there are more. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "computedAt": "2026-11-23T20:00:00.000Z",
+                     *       "dropId": "drop_tour",
+                     *       "stops": [
+                     *         {
+                     *           "clicks": 52782,
+                     *           "dropId": "drop_stop_1",
+                     *           "endDate": 1762661129014,
+                     *           "eventDate": 1776902400000,
+                     *           "realFanBlocked": {
+                     *             "byReason": {},
+                     *             "total": 0
+                     *           },
+                     *           "rsvps": 1,
+                     *           "title": "Apr 23 2026 - The O2"
+                     *         }
+                     *       ],
+                     *       "truncated": false
+                     *     }
+                     */
+                    "application/json": {
+                        /**
+                         * Format: date-time
+                         * @description When these numbers were calculated, in ISO 8601. Results are cached for up to an hour, or five minutes for anything sent or dropping in the last day.
+                         */
+                        computedAt: string;
+                        /** @description The multidrop's id. */
+                        dropId: string;
+                        stops: {
+                            /** @description Link clicks (LINK_CLICK conversions) on the stop. Agent, upsell and VIP clicks aren't included, and clicks recorded more than 30 days late are left out, so this can be lower than the stop's own analytics. */
+                            clicks: number;
+                            /** @description The stop's drop id. */
+                            dropId: string;
+                            /** @description The stop's drop day in Unix epoch milliseconds. Null when none is set. */
+                            endDate: number | null;
+                            /** @description The show date in Unix epoch milliseconds. Null when the stop has none. */
+                            eventDate: number | null;
+                            /** @description Sign-ups RealFan fraud protection blocked. Null when the counts couldn't be read. */
+                            realFanBlocked: {
+                                /** @description Blocked sign-ups per fraud check. */
+                                byReason: {
+                                    [key: string]: number;
+                                };
+                                /** @description All blocked sign-ups. */
+                                total: number;
+                            } | null;
+                            /** @description RSVPs to the stop and its sub-drops. */
+                            rsvps: number;
+                            /** @description The stop's title. */
+                            title: string | null;
+                        }[];
+                        /** @description True when the multidrop has more than 250 stops. */
+                        truncated: boolean;
+                    };
+                };
+            };
+            /** @description The integrator credential or customer API key is invalid, or the customer named by X-Api-Key or X-Creator-Id could not be resolved to a Laylo account. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "message": "Invalid Customer API Key"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Customer account does not have a paid Laylo plan"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No route matches the requested path. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "message": "Route not found"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The path exists, but the HTTP method is not supported. */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "METHOD_NOT_ALLOWED",
+                     *         "message": "Method not allowed"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The rate limit for this integrator and customer pair, or for a customer calling with only their API key, is exceeded. */
+            429: {
+                headers: {
+                    /** @description Seconds until the current rate-limit window resets. */
+                    "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMIT_EXCEEDED",
+                     *         "details": {
+                     *           "retryAfter": 30
+                     *         },
+                     *         "message": "Too many requests. Please try again later."
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description An unexpected server error occurred. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "message": "An unexpected error occurred"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description A dependency this operation needs is briefly unavailable, so nothing was done. Retry with backoff. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "SERVICE_UNAVAILABLE",
+                     *         "message": "Couldn't estimate what this message would cost, so it wasn't sent. Try again shortly."
                      *       }
                      *     }
                      */
@@ -2902,7 +3659,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have. */
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3039,11 +3796,6 @@ export interface operations {
         /** @description The fan contact to check. Supply exactly one of an email or a phone number in E.164 format, or an array of up to 500 of either. Any invalid entry rejects the whole request. */
         requestBody: {
             content: {
-                /**
-                 * @example {
-                 *       "email": "fan@example.com"
-                 *     }
-                 */
                 "application/json": {
                     /** @description Email address of the fan to check. Send one as a string, or up to 500 as an array. */
                     email: string | string[];
@@ -3064,11 +3816,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "isSubscribed": true
-                     *     }
-                     */
                     "application/json": {
                         /** @description True when the contact currently follows the customer. An array, in request order, when the contact was sent as an array. */
                         isSubscribed: boolean | boolean[];
@@ -3123,7 +3870,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have. */
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3272,7 +4019,7 @@ export interface operations {
                      * @description Deprecated and ignored. The fan's sign-up time is the time of the request.
                      */
                     consentGrantedAt?: string | null;
-                    /** @description Optional drop to RSVP the fan to as part of subscribing. Must be one of the customer's drops (see GET /v1/drops); otherwise the request fails with 404 and nothing is written. If no dropId is provided, the fan is subscribed to the customer's profile instead. */
+                    /** @description Optional drop to RSVP the fan to as part of subscribing. This is the drop's `productId`, returned as `id` by GET /v1/drops. It decides which confirmation message a new RSVP receives: with a dropId the fan gets that drop's confirmation message (for a multidrop, phone fans get a link to the drop page instead); without one they're subscribed to the customer's profile and get the profile's confirmation message. A fan who already RSVP'd isn't sent it again. Must be one of the customer's drops; otherwise the request fails with 404 and nothing is written. */
                     dropId?: string | null;
                     /**
                      * Format: email
@@ -3297,7 +4044,7 @@ export interface operations {
                      * @description Deprecated and ignored. The fan's sign-up time is the time of the request.
                      */
                     consentGrantedAt?: string | null;
-                    /** @description Optional drop to RSVP the fan to as part of subscribing. Must be one of the customer's drops (see GET /v1/drops); otherwise the request fails with 404 and nothing is written. If no dropId is provided, the fan is subscribed to the customer's profile instead. */
+                    /** @description Optional drop to RSVP the fan to as part of subscribing. This is the drop's `productId`, returned as `id` by GET /v1/drops. It decides which confirmation message a new RSVP receives: with a dropId the fan gets that drop's confirmation message (for a multidrop, phone fans get a link to the drop page instead); without one they're subscribed to the customer's profile and get the profile's confirmation message. A fan who already RSVP'd isn't sent it again. Must be one of the customer's drops; otherwise the request fails with 404 and nothing is written. */
                     dropId?: string | null;
                     /** @description Must be null or omitted when only 'phone' is supplied. */
                     email?: null;
@@ -3319,7 +4066,7 @@ export interface operations {
                      * @description Deprecated and ignored. The fan's sign-up time is the time of the request.
                      */
                     consentGrantedAt?: string | null;
-                    /** @description Optional drop to RSVP the fan to as part of subscribing. Must be one of the customer's drops (see GET /v1/drops); otherwise the request fails with 404 and nothing is written. If no dropId is provided, the fan is subscribed to the customer's profile instead. */
+                    /** @description Optional drop to RSVP the fan to as part of subscribing. This is the drop's `productId`, returned as `id` by GET /v1/drops. It decides which confirmation message a new RSVP receives: with a dropId the fan gets that drop's confirmation message (for a multidrop, phone fans get a link to the drop page instead); without one they're subscribed to the customer's profile and get the profile's confirmation message. A fan who already RSVP'd isn't sent it again. Must be one of the customer's drops; otherwise the request fails with 404 and nothing is written. */
                     dropId?: string | null;
                     /**
                      * Format: email
@@ -3441,7 +4188,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have. */
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3626,11 +4373,6 @@ export interface operations {
         /** @description The fan contact to check. Supply exactly one of an email or a phone number in E.164 format, or an array of up to 500 of either. Any invalid entry rejects the whole request. */
         requestBody: {
             content: {
-                /**
-                 * @example {
-                 *       "email": "fan@example.com"
-                 *     }
-                 */
                 "application/json": {
                     /** @description Email address of the fan to check. Send one as a string, or up to 500 as an array. */
                     email: string | string[];
@@ -3651,11 +4393,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "isUnsubscribed": true
-                     *     }
-                     */
                     "application/json": {
                         /** @description True when the contact was subscribed to the customer at some point and no longer follows them. An array, in request order, when the contact was sent as an array. */
                         isUnsubscribed: boolean | boolean[];
@@ -3710,7 +4447,282 @@ export interface operations {
                     };
                 };
             };
-            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have. */
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Customer account does not have a paid Laylo plan"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No route matches the requested path. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "message": "Route not found"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The path exists, but the HTTP method is not supported. */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "METHOD_NOT_ALLOWED",
+                     *         "message": "Method not allowed"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The rate limit for this integrator and customer pair, or for a customer calling with only their API key, is exceeded. */
+            429: {
+                headers: {
+                    /** @description Seconds until the current rate-limit window resets. */
+                    "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMIT_EXCEEDED",
+                     *         "details": {
+                     *           "retryAfter": 30
+                     *         },
+                     *         "message": "Too many requests. Please try again later."
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description An unexpected server error occurred. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "message": "An unexpected error occurred"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "integration.checklist.get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Which example conversion payloads this account has sent successfully. Each action lists one item per identity and consent variant; an item passes the first time an accepted POST /v1/conversions/events matches it. Progress updates within seconds of the event, and lastPassedAt can lag by up to 10 minutes. lastIssue explains why the latest event for an action didn't count, and is null once a later event for that action passes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "actions": [
+                     *         {
+                     *           "action": "PURCHASE",
+                     *           "description": "A completed order for tickets or another primary product. Counted as revenue.",
+                     *           "items": [
+                     *             {
+                     *               "action": "PURCHASE",
+                     *               "description": "The fan is identified by email address alone.",
+                     *               "example": {
+                     *                 "action": "PURCHASE",
+                     *                 "metadata": {
+                     *                   "currency": "USD",
+                     *                   "totalPrice": 89.5,
+                     *                   "uniqueId": "order_123"
+                     *                 },
+                     *                 "name": "Summer Tour 2026 - Los Angeles",
+                     *                 "timestamp": "2026-08-25T12:30:00-07:00",
+                     *                 "user": {
+                     *                   "email": "fan@example.com"
+                     *                 }
+                     *               },
+                     *               "firstPassedAt": "2026-12-03T21:30:00.000Z",
+                     *               "id": "PURCHASE.email_only",
+                     *               "lastPassedAt": "2026-12-03T21:30:00.000Z",
+                     *               "status": "passed",
+                     *               "title": "Email only",
+                     *               "variant": "email_only"
+                     *             }
+                     *           ],
+                     *           "lastIssue": null,
+                     *           "passed": 1,
+                     *           "requiredMetadata": [
+                     *             "uniqueId",
+                     *             "currency",
+                     *             "totalCost or totalPrice"
+                     *           ],
+                     *           "title": "Ticket purchase",
+                     *           "total": 7
+                     *         }
+                     *       ],
+                     *       "passed": 1,
+                     *       "total": 28
+                     *     }
+                     */
+                    "application/json": {
+                        actions: {
+                            /**
+                             * ConversionAction
+                             * @description The action represented by the conversion.
+                             * @enum {string}
+                             */
+                            action: "PURCHASE" | "STORE_PURCHASE" | "CHECK_IN" | "ADD_TO_CART" | "LINK_CLICK" | "UPSELL_CLICK" | "UPSELL_REMINDER_CLICK" | "VIP_CLICK" | "RSVP" | "OPT_OUT" | "DIRECT_MESSAGE" | "CALL" | "FOLLOW" | "SOCIAL_ENGAGEMENT" | "WAITLIST_SIGNUP" | "SECONDARY_LISTING_CREATED" | "ABANDONED_CART_CLICK" | "TICKET_SALES_CLICK" | "ABANDONED_CART_CREATED" | "ABANDONED_CART_UPDATED" | "FORM_SUBMISSION" | "QUESTION_RESPONSE";
+                            description: string;
+                            items: {
+                                /**
+                                 * ConversionAction
+                                 * @description The action represented by the conversion.
+                                 * @enum {string}
+                                 */
+                                action: "PURCHASE" | "STORE_PURCHASE" | "CHECK_IN" | "ADD_TO_CART" | "LINK_CLICK" | "UPSELL_CLICK" | "UPSELL_REMINDER_CLICK" | "VIP_CLICK" | "RSVP" | "OPT_OUT" | "DIRECT_MESSAGE" | "CALL" | "FOLLOW" | "SOCIAL_ENGAGEMENT" | "WAITLIST_SIGNUP" | "SECONDARY_LISTING_CREATED" | "ABANDONED_CART_CLICK" | "TICKET_SALES_CLICK" | "ABANDONED_CART_CREATED" | "ABANDONED_CART_UPDATED" | "FORM_SUBMISSION" | "QUESTION_RESPONSE";
+                                /** @description What this variant covers. */
+                                description: string;
+                                /** @description A request body for POST /v1/conversions/events that passes this item. */
+                                example: {
+                                    [key: string]: unknown;
+                                };
+                                /**
+                                 * Format: date-time
+                                 * @description When a matching event first arrived, or null.
+                                 */
+                                firstPassedAt: string | null;
+                                /** @description Stable item ID: the action and variant joined by a dot. */
+                                id: string;
+                                /**
+                                 * Format: date-time
+                                 * @description When a matching event last arrived, or null. Can lag by up to 10 minutes.
+                                 */
+                                lastPassedAt: string | null;
+                                /**
+                                 * @description `passed` once a matching event has arrived.
+                                 * @enum {string}
+                                 */
+                                status: "passed" | "pending";
+                                /** @description Short label for the variant. */
+                                title: string;
+                                /** @description The identity and consent variant: email_only, phone_only, email_and_phone, email_consent_granted, email_consent_declined, sms_consent_granted or sms_consent_declined. */
+                                variant: string;
+                            }[];
+                            /** @description Why the latest event for this action didn't count, or null. */
+                            lastIssue: {
+                                /** Format: date-time */
+                                at: string;
+                                problems: string[];
+                            } | null;
+                            passed: number;
+                            /** @description metadata fields every event for this action needs. */
+                            requiredMetadata: string[];
+                            title: string;
+                            total: number;
+                        }[];
+                        /** @description Items passed across all actions. */
+                        passed: number;
+                        /** @description Items across all actions. */
+                        total: number;
+                    };
+                };
+            };
+            /** @description The integrator credential or customer API key is invalid, or the customer named by X-Api-Key or X-Creator-Id could not be resolved to a Laylo account. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "message": "Invalid Customer API Key"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3889,7 +4901,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have. */
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4001,6 +5013,558 @@ export interface operations {
                      *       "error": {
                      *         "code": "INTERNAL_ERROR",
                      *         "message": "An unexpected error occurred"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "messages.list": {
+        parameters: {
+            query?: {
+                /**
+                 * @description An opaque pagination cursor from a prior response.
+                 * @example WyIyMDI2LTExLTEwVDIwOjAwOjAwLjAwMDAwMFoiLCJmYW5fMTIzIl0
+                 */
+                cursor?: string;
+                /**
+                 * @description Items per page; defaults to 50 and caps at 200.
+                 * @example 50
+                 */
+                limit?: number;
+                /**
+                 * @description sent (the default) lists messages that went out, newest first. scheduled lists messages waiting to send, soonest first.
+                 * @example sent
+                 */
+                status?: "sent" | "scheduled";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The customer's segment messages. Pass an id to GET /v1/messages/:messageId/analytics for its results. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "messages": [
+                     *           {
+                     *             "channels": [
+                     *               "sms"
+                     *             ],
+                     *             "createdAt": 1795400000000,
+                     *             "emailSubject": null,
+                     *             "id": "message_456",
+                     *             "link": "https://www.ticketmaster.com/event/123",
+                     *             "message": "Tickets are live now.",
+                     *             "sendAt": 1795442400000,
+                     *             "status": "sent"
+                     *           }
+                     *         ]
+                     *       },
+                     *       "page_info": {
+                     *         "has_more": false,
+                     *         "next_cursor": null
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            messages: {
+                                /** @description The sign-up types the message targets. */
+                                channels: string[];
+                                /** @description When the message was created, in Unix milliseconds. */
+                                createdAt?: number | null;
+                                /** @description The email subject line, for email messages. */
+                                emailSubject?: string | null;
+                                /** @description The message's id. Pass it to GET /v1/messages/:messageId/analytics. */
+                                id: string;
+                                /** @description The link the message points fans to. */
+                                link?: string | null;
+                                /** @description The message text. */
+                                message?: string | null;
+                                /** @description When the message went out or, if scheduled, when it will, in Unix milliseconds. */
+                                sendAt: number;
+                                /** @enum {string} */
+                                status: "sent" | "scheduled";
+                            }[];
+                        };
+                        /**
+                         * CursorPageInfo
+                         * @description Cursor pagination state. Pass next_cursor back as the cursor query parameter to fetch the next page.
+                         */
+                        page_info: {
+                            /** @description Whether another page exists. */
+                            has_more: boolean;
+                            /** @description Opaque cursor for the next page, or null at the end. */
+                            next_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description The request body is malformed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "message": "Invalid request body"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The integrator credential or customer API key is invalid, or the customer named by X-Api-Key or X-Creator-Id could not be resolved to a Laylo account. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "message": "Invalid Customer API Key"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Customer account does not have a paid Laylo plan"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No route matches the requested path. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "message": "Route not found"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The path exists, but the HTTP method is not supported. */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "METHOD_NOT_ALLOWED",
+                     *         "message": "Method not allowed"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The rate limit for this integrator and customer pair, or for a customer calling with only their API key, is exceeded. */
+            429: {
+                headers: {
+                    /** @description Seconds until the current rate-limit window resets. */
+                    "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMIT_EXCEEDED",
+                     *         "details": {
+                     *           "retryAfter": 30
+                     *         },
+                     *         "message": "Too many requests. Please try again later."
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description An unexpected server error occurred. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "message": "An unexpected error occurred"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "messages.analytics.get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The message's id, as returned by POST /v1/messages/segments.
+                 * @example message_456
+                 */
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A sent message's results: recipients, link clicks overall, by channel and by URL, and attributed revenue. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "channels": [
+                     *         {
+                     *           "clickthroughRate": 6.3,
+                     *           "clicks": 900,
+                     *           "source": "sms"
+                     *         },
+                     *         {
+                     *           "clickthroughRate": 2.1,
+                     *           "clicks": 300,
+                     *           "source": "email"
+                     *         }
+                     *       ],
+                     *       "clicks": 1200,
+                     *       "clickthroughRate": 8.4,
+                     *       "computedAt": "2026-11-23T20:00:00.000Z",
+                     *       "delivered": 14286,
+                     *       "links": [
+                     *         {
+                     *           "clickthroughRate": 8.4,
+                     *           "clicks": 1200,
+                     *           "url": "https://www.ticketmaster.com/event/123"
+                     *         }
+                     *       ],
+                     *       "messageId": "message_456",
+                     *       "revenue": {
+                     *         "commerce": 1840.5,
+                     *         "commerceOrders": 23,
+                     *         "store": 312,
+                     *         "storeOrders": 9,
+                     *         "total": 2152.5,
+                     *         "totalOrders": 32
+                     *       },
+                     *       "sentAt": 1795442400000
+                     *     }
+                     */
+                    "application/json": {
+                        /** @description Clicks per channel the message went out on. */
+                        channels: {
+                            /** @description Clicks from this channel. */
+                            clicks: number;
+                            /** @description These clicks as a percentage of delivered (6.3 is 6.3%), like the top-level clickthroughRate. 0 when nothing was delivered. */
+                            clickthroughRate: number;
+                            /** @description The channel, such as `sms`, `email`, `instagram` or `direct`. */
+                            source: string;
+                        }[];
+                        /** @description All link clicks on the message. */
+                        clicks: number;
+                        /** @description clicks as a percentage of delivered (12.5 is 12.5%). 0 when nothing was delivered. */
+                        clickthroughRate: number;
+                        /**
+                         * Format: date-time
+                         * @description When these numbers were calculated, in ISO 8601. Results are cached for up to an hour, or five minutes for anything sent or dropping in the last day.
+                         */
+                        computedAt: string;
+                        /** @description Fans the message was sent to. */
+                        delivered: number;
+                        /** @description Clicks per destination URL in the message. */
+                        links: {
+                            /** @description Clicks on this URL. */
+                            clicks: number;
+                            /** @description These clicks as a percentage of delivered (6.3 is 6.3%), like the top-level clickthroughRate. 0 when nothing was delivered. */
+                            clickthroughRate: number;
+                            /** @description The destination URL. */
+                            url: string;
+                        }[];
+                        /** @description The message's id. */
+                        messageId: string;
+                        /**
+                         * AnalyticsRevenue
+                         * @description Revenue attributed to this send in US dollars: tracked store orders plus ticketing (commerce) purchases from fans who received it. These are attributed purchases, so they don't equal the conversion counts.
+                         */
+                        revenue: {
+                            /** @description Ticketing and commerce revenue in USD. */
+                            commerce: number;
+                            /** @description Ticketing and commerce orders. */
+                            commerceOrders: number;
+                            /** @description Tracked store revenue in USD. */
+                            store: number;
+                            /** @description Tracked store orders. */
+                            storeOrders: number;
+                            /** @description store + commerce, in USD. */
+                            total: number;
+                            /** @description storeOrders + commerceOrders. */
+                            totalOrders: number;
+                        };
+                        /** @description When the message was or will be sent, in Unix epoch milliseconds. */
+                        sentAt: number | null;
+                    };
+                };
+            };
+            /** @description The integrator credential or customer API key is invalid, or the customer named by X-Api-Key or X-Creator-Id could not be resolved to a Laylo account. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "message": "Invalid Customer API Key"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Customer account does not have a paid Laylo plan"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No route matches the requested path. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "message": "Route not found"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The path exists, but the HTTP method is not supported. */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "METHOD_NOT_ALLOWED",
+                     *         "message": "Method not allowed"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The rate limit for this integrator and customer pair, or for a customer calling with only their API key, is exceeded. */
+            429: {
+                headers: {
+                    /** @description Seconds until the current rate-limit window resets. */
+                    "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMIT_EXCEEDED",
+                     *         "details": {
+                     *           "retryAfter": 30
+                     *         },
+                     *         "message": "Too many requests. Please try again later."
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description An unexpected server error occurred. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "message": "An unexpected error occurred"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description A dependency this operation needs is briefly unavailable, so nothing was done. Retry with backoff. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "SERVICE_UNAVAILABLE",
+                     *         "message": "Couldn't estimate what this message would cost, so it wasn't sent. Try again shortly."
                      *       }
                      *     }
                      */
@@ -4280,7 +5844,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have. */
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4743,7 +6307,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have. */
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5051,7 +6615,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have. */
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5187,6 +6751,862 @@ export interface operations {
                      *       "error": {
                      *         "code": "INTERNAL_ERROR",
                      *         "message": "An unexpected error occurred"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "messages.sms.conversations.list": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Only return fans who texted after the customer's last reply.
+                 * @example true
+                 */
+                awaitingReply?: boolean;
+                /**
+                 * @description An opaque pagination cursor from a prior response.
+                 * @example WyIyMDI2LTExLTEwVDIwOjAwOjAwLjAwMDAwMFoiLCJmYW5fMTIzIl0
+                 */
+                cursor?: string;
+                /**
+                 * @description Items per page; defaults to 50 and caps at 200.
+                 * @example 50
+                 */
+                limit?: number;
+                /**
+                 * @description Only return fans whose newest text was sent at or after this ISO 8601 date-time. The inbox only looks back 90 days, so an earlier date, or none, means 90 days ago.
+                 * @example 2026-11-01T00:00:00Z
+                 */
+                since?: string;
+                /**
+                 * @description Only return fans whose newest text the customer hasn't opened in the Laylo dashboard.
+                 * @example false
+                 */
+                unreadOnly?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The customer's SMS inbox from the last 90 days: one item per fan who texted their Laylo number, most recent fan text first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "conversations": [
+                     *           {
+                     *             "canReply": true,
+                     *             "fanId": "fan_123",
+                     *             "isAwaitingReply": true,
+                     *             "lastFanMessageAt": "2026-11-10T20:00:00.000000Z",
+                     *             "lastMessage": "What time are doors?",
+                     *             "lastReplyAt": null,
+                     *             "isUnread": true
+                     *           }
+                     *         ]
+                     *       },
+                     *       "page_info": {
+                     *         "has_more": false,
+                     *         "next_cursor": null
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            conversations: {
+                                /** @description Whether the fan still subscribes to the customer, so a reply can be sent. */
+                                canReply: boolean;
+                                /** @description The fan's Laylo ID. */
+                                fanId: string;
+                                /** @description Whether the fan texted after the customer's last reply. */
+                                isAwaitingReply: boolean;
+                                /** @description Whether the customer hasn't opened the fan's newest text in the Laylo dashboard. */
+                                isUnread: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description When the fan last texted, as an ISO 8601 UTC date-time.
+                                 */
+                                lastFanMessageAt: string;
+                                /** @description The fan's most recent text. Fan-written content. */
+                                lastMessage: string | null;
+                                /**
+                                 * Format: date-time
+                                 * @description When the customer last replied, or null if they never have.
+                                 */
+                                lastReplyAt: string | null;
+                            }[];
+                        };
+                        /**
+                         * CursorPageInfo
+                         * @description Cursor pagination state. Pass next_cursor back as the cursor query parameter to fetch the next page.
+                         */
+                        page_info: {
+                            /** @description Whether another page exists. */
+                            has_more: boolean;
+                            /** @description Opaque cursor for the next page, or null at the end. */
+                            next_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description The request body is malformed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "message": "Invalid request body"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The integrator credential or customer API key is invalid, or the customer named by X-Api-Key or X-Creator-Id could not be resolved to a Laylo account. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "message": "Invalid Customer API Key"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Customer account does not have a paid Laylo plan"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No route matches the requested path. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "message": "Route not found"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The path exists, but the HTTP method is not supported. */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "METHOD_NOT_ALLOWED",
+                     *         "message": "Method not allowed"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The rate limit for this integrator and customer pair, or for a customer calling with only their API key, is exceeded. */
+            429: {
+                headers: {
+                    /** @description Seconds until the current rate-limit window resets. */
+                    "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMIT_EXCEEDED",
+                     *         "details": {
+                     *           "retryAfter": 30
+                     *         },
+                     *         "message": "Too many requests. Please try again later."
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description An unexpected server error occurred. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "message": "An unexpected error occurred"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "messages.sms.conversations.get": {
+        parameters: {
+            query?: {
+                /**
+                 * @description An opaque pagination cursor from a prior response.
+                 * @example WyIyMDI2LTExLTEwVDIwOjAwOjAwLjAwMDAwMFoiLCJmYW5fMTIzIl0
+                 */
+                cursor?: string;
+                /**
+                 * @description Items per page; defaults to 50 and caps at 200.
+                 * @example 50
+                 */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description The fan's Laylo ID, as returned in a conversation's fanId. No phone number is needed or returned.
+                 * @example fan_123
+                 */
+                fanId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One fan's texts with the customer in both directions, newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "fanId": "fan_123",
+                     *         "messages": [
+                     *           {
+                     *             "id": 42,
+                     *             "isRead": false,
+                     *             "media": [],
+                     *             "message": "What time are doors?",
+                     *             "sender": "fan",
+                     *             "sentAt": "2026-11-10T20:00:00.000000Z"
+                     *           }
+                     *         ]
+                     *       },
+                     *       "page_info": {
+                     *         "has_more": false,
+                     *         "next_cursor": null
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            /** @description The fan's Laylo ID. */
+                            fanId: string;
+                            messages: {
+                                /** @description The message ID. */
+                                id: number;
+                                /** @description For a fan's text, whether it was opened in the Laylo dashboard. Null for the customer's own messages. */
+                                isRead: boolean | null;
+                                /** @description Images or files the fan attached. */
+                                media: {
+                                    /** @description The media's content type. */
+                                    type: string;
+                                    /** @description Where the media is hosted. */
+                                    url: string;
+                                }[];
+                                /** @description The message text, or null for media sent without a caption. */
+                                message: string | null;
+                                /**
+                                 * @description Who sent the message.
+                                 * @enum {string}
+                                 */
+                                sender: "fan" | "creator";
+                                /**
+                                 * Format: date-time
+                                 * @description When the message was sent, as an ISO 8601 UTC date-time.
+                                 */
+                                sentAt: string;
+                            }[];
+                        };
+                        /**
+                         * CursorPageInfo
+                         * @description Cursor pagination state. Pass next_cursor back as the cursor query parameter to fetch the next page.
+                         */
+                        page_info: {
+                            /** @description Whether another page exists. */
+                            has_more: boolean;
+                            /** @description Opaque cursor for the next page, or null at the end. */
+                            next_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description The request body is malformed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "message": "Invalid request body"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The integrator credential or customer API key is invalid, or the customer named by X-Api-Key or X-Creator-Id could not be resolved to a Laylo account. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "message": "Invalid Customer API Key"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Customer account does not have a paid Laylo plan"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No route matches the requested path. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "message": "Route not found"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The path exists, but the HTTP method is not supported. */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "METHOD_NOT_ALLOWED",
+                     *         "message": "Method not allowed"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The rate limit for this integrator and customer pair, or for a customer calling with only their API key, is exceeded. */
+            429: {
+                headers: {
+                    /** @description Seconds until the current rate-limit window resets. */
+                    "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMIT_EXCEEDED",
+                     *         "details": {
+                     *           "retryAfter": 30
+                     *         },
+                     *         "message": "Too many requests. Please try again later."
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description An unexpected server error occurred. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "message": "An unexpected error occurred"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "messages.sms.conversations.reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The fan's Laylo ID, as returned in a conversation's fanId. No phone number is needed or returned.
+                 * @example fan_123
+                 */
+                fanId: string;
+            };
+            cookie?: never;
+        };
+        /** @description The reply to text the fan. Only fans who have texted the customer and still subscribe can be answered, once per fan text: after a reply, the next one waits until the fan texts again. The reply is billed like any creator text and appears in the customer's dashboard thread. Send an optional Idempotency-Key header (1-255 printable ASCII characters) to make retries safe: a repeat with the same key and body within 24 hours returns the first response instead of creating another message, the same key with a different body returns 422, and a repeat while the first request is still running returns 409. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "message": "Doors are at 8pm. See you there!"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description The SMS text, up to 1000 characters (the inbox's limit). */
+                    message: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The reply was queued to send. Don't retry a queued reply: isInInbox false only means it is missing from the dashboard thread, not that it failed to send. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "fanId": "fan_123",
+                     *       "isInInbox": true,
+                     *       "messageId": 43,
+                     *       "sentAt": "2026-11-10T20:05:00.000000Z",
+                     *       "status": "queued"
+                     *     }
+                     */
+                    "application/json": {
+                        /** @description The fan's Laylo ID. */
+                        fanId: string;
+                        /** @description Whether the reply was added to the customer's dashboard thread. */
+                        isInInbox: boolean;
+                        /** @description The reply's message ID in the thread, or null when isInInbox is false. */
+                        messageId: number | null;
+                        /**
+                         * Format: date-time
+                         * @description When the reply was queued, as an ISO 8601 UTC date-time.
+                         */
+                        sentAt: string;
+                        /**
+                         * @description Always queued.
+                         * @constant
+                         */
+                        status: "queued";
+                    };
+                };
+            };
+            /** @description The request body is malformed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "message": "Invalid request body"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The integrator credential or customer API key is invalid, or the customer named by X-Api-Key or X-Creator-Id could not be resolved to a Laylo account. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "message": "Invalid Customer API Key"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Customer account does not have a paid Laylo plan"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No route matches the requested path. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "message": "Route not found"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The path exists, but the HTTP method is not supported. */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "METHOD_NOT_ALLOWED",
+                     *         "message": "Method not allowed"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The request conflicts with the current resource state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CONFLICT",
+                     *         "message": "Resource state conflicts with this request"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The request is well formed but can't be processed as sent, such as an Idempotency-Key reused with a different request. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNPROCESSABLE_ENTITY",
+                     *         "message": "Idempotency-Key reused with a different request"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The rate limit for this integrator and customer pair, or for a customer calling with only their API key, is exceeded. */
+            429: {
+                headers: {
+                    /** @description Seconds until the current rate-limit window resets. */
+                    "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMIT_EXCEEDED",
+                     *         "details": {
+                     *           "retryAfter": 30
+                     *         },
+                     *         "message": "Too many requests. Please try again later."
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description An unexpected server error occurred. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "message": "An unexpected error occurred"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description A dependency this operation needs is briefly unavailable, so nothing was done. Retry with backoff. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "SERVICE_UNAVAILABLE",
+                     *         "message": "Couldn't estimate what this message would cost, so it wasn't sent. Try again shortly."
                      *       }
                      *     }
                      */
