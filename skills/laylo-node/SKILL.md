@@ -58,7 +58,8 @@ Laylo dashboard features you can't verify.
 
 Don't guess parameter names. A misspelled field in a plain `.js` or `.mjs`
 file is silently ignored, and the call returns an unfiltered answer that looks
-right. Check [references/methods.md](references/methods.md) before writing a
+right (`fans.list` and `fans.segments` throw on an unknown filter instead).
+Check [references/methods.md](references/methods.md) before writing a
 call you haven't seen here. The ones that are easiest to get wrong:
 
 - `fans.segments.count` filters: `signUpType` (`"sms"` or `"email"`; leave it

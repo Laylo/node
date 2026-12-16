@@ -1,7 +1,7 @@
 import { assertBatchSize } from "../core/batch.js";
 import { LayloConfigurationError } from "../core/errors.js";
 import type { RequestOptions } from "../core/request-options.js";
-import { isoSignUpBounds, type WithDateSignUpBounds } from "../core/time.js";
+import { isoTimestamp, type WithDateSignUpBounds } from "../core/time.js";
 import type {
   Contact,
   ContactBatch,
@@ -186,8 +186,30 @@ const assertNoDeclinedConsent = (fan: Record<string, unknown>) => {
 const encodeLocations = (locations: SegmentFilters["locations"]) =>
   locations?.map((location) => JSON.stringify(location));
 
-const toSegmentQuery = (filters: CountFansInput) => {
-  const { signUpType } = filters;
+// Every filter is optional, so a misspelled one would otherwise be dropped and
+// widen the answer to every fan.
+const assertNoUnknownFilters = (unknownFilters: Record<string, unknown>) => {
+  const unknownName = Object.keys(unknownFilters).find((name) =>
+    isGiven(unknownFilters[name]),
+  );
+  if (unknownName !== undefined) {
+    throw new LayloConfigurationError(`Unknown filter "${unknownName}"`);
+  }
+};
+
+const toSegmentQuery = ({
+  signUpType,
+  dropIds,
+  excludedDropIds,
+  conversionIds,
+  excludedConversionIds,
+  locations,
+  excludedLocations,
+  signedUpAfter,
+  signedUpBefore,
+  ...unknownFilters
+}: CountFansInput) => {
+  assertNoUnknownFilters(unknownFilters);
   if (isGiven(signUpType) && signUpType !== "sms" && signUpType !== "email") {
     throw new LayloConfigurationError(
       'signUpType must be "sms" or "email", or left out to match fans on any channel',
@@ -196,13 +218,14 @@ const toSegmentQuery = (filters: CountFansInput) => {
 
   return {
     signUpType,
-    dropIds: filters.dropIds,
-    excludedDropIds: filters.excludedDropIds,
-    conversionIds: filters.conversionIds,
-    excludedConversionIds: filters.excludedConversionIds,
-    locations: encodeLocations(filters.locations),
-    excludedLocations: encodeLocations(filters.excludedLocations),
-    ...isoSignUpBounds(filters),
+    dropIds,
+    excludedDropIds,
+    conversionIds,
+    excludedConversionIds,
+    locations: encodeLocations(locations),
+    excludedLocations: encodeLocations(excludedLocations),
+    signedUpAfter: isoTimestamp(signedUpAfter, "signedUpAfter"),
+    signedUpBefore: isoTimestamp(signedUpBefore, "signedUpBefore"),
   };
 };
 
@@ -216,9 +239,9 @@ export class FanSegments extends APIResource {
    * audience builder on the Laylo dashboard does. `signUpType` picks the
    * contact channel to count, or every fan when it's left out; the other
    * filters narrow by drops purchased, conversions, location, and sign-up
-   * time. Array filters match any of
-   * their values. An empty array is left out of the request entirely, so it
-   * switches that filter off rather than matching no fan.
+   * time. Array filters match any of their values. An empty array is left out
+   * of the request entirely, so it switches that filter off rather than
+   * matching no fan.
    * @param filters The segment's filters. Leave them out to count every fan.
    * @param options Per-call overrides.
    * @returns The number of matching fans.
@@ -282,14 +305,15 @@ export class FanSegments extends APIResource {
       );
     }
 
+    const { groupBy, limit, ...filters } = input;
     return this.request<SegmentBreakdownResponse>(
       {
         method: "GET",
         path: "/v1/fans/segments",
         query: {
-          ...toSegmentQuery(input),
-          groupBy: input.groupBy,
-          limit: input.limit,
+          ...toSegmentQuery(filters),
+          groupBy,
+          limit,
         },
       },
       options,
@@ -402,15 +426,16 @@ export class Fans extends APIResource {
     params: ListFansInput = {},
     options?: RequestOptions,
   ): Promise<FanPage> {
+    const { sort, cursor, limit, ...filters } = params;
     return this.request<FanPage>(
       {
         method: "GET",
         path: "/v1/fans",
         query: {
-          ...toSegmentQuery(params),
-          sort: params.sort,
-          cursor: params.cursor,
-          limit: params.limit,
+          ...toSegmentQuery(filters),
+          sort,
+          cursor,
+          limit,
         },
       },
       options,

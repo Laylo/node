@@ -510,6 +510,19 @@ describe("Fans", () => {
     });
   });
 
+  it("rejects a misspelled filter instead of matching every fan", async () => {
+    const { context, calls } = fakeContext([], { apiKey: "customer-key-1" });
+    const fans = new Fans(context);
+    const misspelled = { signupType: "sms" } as CountFansInput;
+
+    await expect(fans.segments.count(misspelled)).rejects.toThrow(/signupType/);
+    await expect(
+      fans.segments.breakdown({ ...misspelled, groupBy: "city" }),
+    ).rejects.toThrow(/signupType/);
+    await expect(fans.list(misspelled)).rejects.toThrow(/signupType/);
+    expect(calls).toHaveLength(0);
+  });
+
   describe("activity.list", () => {
     it("issues GET for the encoded fanRef and returns the page", async () => {
       const page = {
