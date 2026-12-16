@@ -203,12 +203,21 @@ export type ListConversionCountsParams = QueryOf<
   operations["conversions.counts.list"]
 >;
 
+type SegmentQuery = QueryOf<operations["fans.segments.list"]>;
+
 /**
- * Query parameters accepted when counting the fans in a segment. Only
- * `signUpType` is required.
+ * The filters picking the fans in a segment. All are optional, and leaving out
+ * `signUpType` matches fans on any channel.
  * @see https://developers.laylo.com/api-reference/fans/fans.segments.list
  */
-export type SegmentFilters = QueryOf<operations["fans.segments.list"]>;
+export type SegmentFilters = Omit<SegmentQuery, "groupBy" | "limit">;
+
+/**
+ * What a segment breakdown groups fans by: `"country"`, `"state"`, or
+ * `"city"`.
+ * @see https://developers.laylo.com/records/segment-breakdown
+ */
+export type SegmentBreakdownGroupBy = NonNullable<SegmentQuery["groupBy"]>;
 
 /**
  * A location a segment can be filtered by: a country, a state within one, or
@@ -217,13 +226,100 @@ export type SegmentFilters = QueryOf<operations["fans.segments.list"]>;
  */
 export type SegmentLocation = NonNullable<SegmentFilters["locations"]>[number];
 
+type SegmentJson = SuccessJson<operations["fans.segments.list"]>;
+
 /**
  * Response carrying the number of fans matching a segment's filters.
  * @see https://developers.laylo.com/api-reference/fans/fans.segments.list
  */
-export type SegmentCountResponse = SuccessJson<
-  operations["fans.segments.list"]
->;
+export type SegmentCountResponse = Pick<SegmentJson, "numberOfFans">;
+
+/**
+ * Where a segment's fans are located, most fans first. Breakdowns are cached
+ * for up to an hour; `computedAt` says when this one was calculated.
+ * @see https://developers.laylo.com/records/segment-breakdown
+ */
+export type SegmentBreakdown = NonNullable<SegmentJson["breakdown"]>;
+
+/**
+ * One place in a segment breakdown, with the number of fans there and their
+ * `percentage` of the segment.
+ * @see https://developers.laylo.com/records/segment-location
+ */
+export type SegmentBreakdownLocation = SegmentBreakdown["locations"][number];
+
+/**
+ * Response carrying the number of fans matching a segment's filters and where
+ * they are located.
+ * @see https://developers.laylo.com/api-reference/fans/fans.segments.list
+ */
+export type SegmentBreakdownResponse = SegmentCountResponse & {
+  breakdown: SegmentBreakdown;
+};
+
+/**
+ * Query for listing fans: the segment filters, a `sort` by join date, a
+ * `cursor` from a previous page, and a page `limit` of up to 100.
+ * @see https://developers.laylo.com/api-reference/fans/fans.list
+ */
+export type ListFansParams = QueryOf<operations["fans.list"]>;
+
+/**
+ * A page of the customer's fans: `data.fans` and `page_info`. Pass
+ * `page_info.next_cursor` as `cursor` to get the next page; it is null on the
+ * last one.
+ * @see https://developers.laylo.com/api-reference/fans/fans.list
+ */
+export type FanPage = SuccessJson<operations["fans.list"]>;
+
+/**
+ * One of the customer's fans. Email and phone are masked, and `fanRef` is an
+ * opaque id that only works on this customer's account.
+ * @see https://developers.laylo.com/records/listed-fan
+ */
+export type ListedFan = FanPage["data"]["fans"][number];
+
+/**
+ * Query for listing a fan's activity: a `cursor` from a previous page and a
+ * page `limit` of up to 100.
+ * @see https://developers.laylo.com/api-reference/fans/fans.activity.list
+ */
+export type ListFanActivityParams = QueryOf<operations["fans.activity.list"]>;
+
+/**
+ * A page of one fan's activity: `data.events` and `page_info`. Pass
+ * `page_info.next_cursor` as `cursor` to get the next page; it is null on the
+ * last one.
+ * @see https://developers.laylo.com/api-reference/fans/fans.activity.list
+ */
+export type FanActivityPage = SuccessJson<operations["fans.activity.list"]>;
+
+/**
+ * One event in a fan's activity with the customer, such as a drop RSVP, a
+ * conversion, or a link click.
+ * @see https://developers.laylo.com/records/fan-event
+ */
+export type FanEvent = FanActivityPage["data"]["events"][number];
+
+type FanLookupJson = SuccessJson<operations["fans.lookup"]>;
+
+/**
+ * Response carrying a contact's `fanRef`, or null when the contact doesn't
+ * currently subscribe to the customer.
+ * @see https://developers.laylo.com/api-reference/fans/fans.lookup
+ */
+export type FanLookupResponse = {
+  fanRef: Exclude<FanLookupJson["fanRef"], unknown[]>;
+};
+
+/**
+ * Response carrying the `fanRef` of each contact in a batch, in request order,
+ * with null for a contact that doesn't currently subscribe.
+ * @see https://developers.laylo.com/api-reference/fans/fans.lookup
+ */
+export type FanBatchLookupResponse = {
+  fanRef: Extract<FanLookupJson["fanRef"], unknown[]>;
+};
 
 /**
  * Request body for subscribing a fan: an email address, an E.164 phone

@@ -430,6 +430,59 @@ is the one exception — it only accepts `signal`).
 
 ### `fans`
 
+- [`fans.list(params?, options?)`](https://developers.laylo.com/api-reference/fans/fans.list) —
+  lists the customer's fans one page at a time, newest join first, or oldest
+  first with `sort: "joinDateAsc"`. It takes the same filters as
+  `fans.segments.count` and resolves to `{ data: { fans }, page_info }`; pass
+  `page_info.next_cursor` as `cursor`, with the same sort and filters, for the
+  next page. `limit` defaults to 50 and caps at 100. Emails and phone numbers
+  are masked, so identify a fan by `fanRef`, an opaque id that only works on
+  that customer's account.
+
+  ```ts
+  import Laylo from "@laylo.com/node";
+
+  const laylo = new Laylo({ apiKey: process.env.LAYLO_API_KEY });
+
+  let cursor: string | undefined;
+  do {
+    const { data, page_info } = await laylo.fans.list({
+      signUpType: "sms",
+      cursor,
+    });
+    for (const { fanRef, joinedAt, location } of data.fans) {
+      console.log(fanRef, joinedAt, location?.city);
+    }
+    cursor = page_info.next_cursor ?? undefined;
+  } while (cursor);
+  ```
+
+- [`fans.lookup(contact, options?)`](https://developers.laylo.com/api-reference/fans/fans.lookup) —
+  resolves to the `fanRef` of an email or E.164 phone number, or `null` when
+  the contact doesn't currently subscribe. Like `isSubscribed`, it takes an
+  array of up to 500 emails or phone numbers and answers in the same order.
+
+- [`fans.activity.list(fanRef, params?, options?)`](https://developers.laylo.com/api-reference/fans/fans.activity.list) —
+  lists one fan's activity with the customer, newest first: drop RSVPs, the
+  profile signup, presale codes, store purchases, conversions, and link
+  clicks. It resolves to `{ data: { events }, page_info }` and pages like
+  `fans.list`, with `limit` defaulting to 25. A fan who no longer follows the
+  customer throws `NotFoundError`.
+
+  ```ts
+  import Laylo from "@laylo.com/node";
+
+  const laylo = new Laylo({ apiKey: process.env.LAYLO_API_KEY });
+
+  const fanRef = await laylo.fans.lookup({ email: "fan@example.com" });
+  if (fanRef) {
+    const { data } = await laylo.fans.activity.list(fanRef, { limit: 10 });
+    for (const { kind, title, occurredAt } of data.events) {
+      console.log(occurredAt, kind, title);
+    }
+  }
+  ```
+
 - [`fans.isSubscribed(contact, options?)`](https://developers.laylo.com/api-reference/fans/fans.subscribed.check) —
   checks whether a contact (an email or an E.164 phone number) currently
   subscribes to the customer. Pass an array of up to 500 emails or phone
@@ -500,10 +553,10 @@ is the one exception — it only accepts `signal`).
   console.log(emailFanId, rsvp?.status);
   ```
 
-- [`fans.segments.count(filters, options?)`](https://developers.laylo.com/api-reference/fans/fans.segments.list) —
+- [`fans.segments.count(filters?, options?)`](https://developers.laylo.com/api-reference/fans/fans.segments.list) —
   counts the customer's fans matching a segment, like the dashboard's
-  audience builder. `signUpType` (`"sms"` or `"email"`) is required; narrow
-  further by drops purchased, conversions, locations, and sign-up time, where
+  audience builder. `signUpType` (`"sms"` or `"email"`) picks a channel; leave
+  it out to count every fan. Narrow further by drops purchased, conversions, locations, and sign-up time, where
   `signedUpAfter` and `signedUpBefore` accept a `Date` or an ISO 8601 string
   carrying an explicit UTC offset. An empty array is left out of the request,
   so it switches that filter off rather than matching no fan.
@@ -524,6 +577,32 @@ is the one exception — it only accepts `signal`).
     locations: [{ country: "US" }],
     signedUpAfter: new Date("2026-01-01T00:00:00Z"),
   });
+  ```
+
+- [`fans.segments.breakdown(input, options?)`](https://developers.laylo.com/api-reference/fans/fans.segments.list) —
+  counts a segment like `fans.segments.count` and breaks it down by where its
+  fans are, most fans first. `groupBy` (`"country"`, `"state"`, or `"city"`) is
+  required, and `limit` sets how many places come back (default 25, up to 250).
+  It resolves to `{ numberOfFans, breakdown }`. A fan with no known location is
+  counted in `numberOfFans` only, and a fan in several places counts in each.
+  Breakdowns are cached for up to an hour; `breakdown.computedAt` says when
+  this one was calculated.
+
+  ```ts
+  import Laylo from "@laylo.com/node";
+
+  const laylo = new Laylo({ apiKey: process.env.LAYLO_API_KEY });
+
+  const { numberOfFans, breakdown } = await laylo.fans.segments.breakdown({
+    groupBy: "city",
+    signUpType: "sms",
+    limit: 10,
+  });
+  for (const { city, fans } of breakdown.locations) {
+    console.log(
+      `${city ?? "Unknown"}: ${String(fans)} of ${String(numberOfFans)}`,
+    );
+  }
   ```
 
 ### `messages`
@@ -769,7 +848,7 @@ A response with status `408`, `429`, `500`, `502`, `503`, or `504` is retried
 automatically with exponential backoff, up to `DEFAULT_MAX_RETRIES` (2)
 times. A `429` is retried regardless of method; the other statuses are only
 retried for idempotent requests — reads, and writes the SDK itself marks
-idempotent, such as `fans.isSubscribed` and `fans.isUnsubscribed`, and
+idempotent, such as `fans.isSubscribed` and `fans.lookup`, and
 `messages.segments` calls given an `idempotencyKey` (which also retry a `409`
 from an attempt that hasn't finished). A non-idempotent write like
 `conversions.events.track` or `fans.subscribe` is not replayed on a `5xx`,

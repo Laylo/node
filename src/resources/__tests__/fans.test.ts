@@ -11,7 +11,12 @@ import type {
   ContactBatch,
   SubscribeFanResponse,
 } from "../../types.js";
-import { Fans, type CountFansInput, type SubscribeFanInput } from "../fans.js";
+import {
+  Fans,
+  type BreakdownFansInput,
+  type CountFansInput,
+  type SubscribeFanInput,
+} from "../fans.js";
 import { bodyOf, fakeContext, headersOf, json } from "./harness.js";
 
 describe("Fans", () => {
@@ -335,22 +340,26 @@ describe("Fans", () => {
       ).resolves.toEqualTypeOf<number>();
     });
 
-    it("rejects a missing or unknown signUpType before any request", async () => {
+    it("counts every fan when called without filters", async () => {
+      const { context, apiCalls } = fakeContext(
+        [json(200, { numberOfFans: 90 })],
+        { apiKey: "customer-key-1" },
+      );
+
+      await expect(new Fans(context).segments.count()).resolves.toBe(90);
+      expect(apiCalls()[0]?.url).toBe(
+        "https://api.example.test/api/v1/fans/segments",
+      );
+    });
+
+    it("rejects an unknown signUpType before any request", async () => {
       const { context, calls } = fakeContext([], { apiKey: "customer-key-1" });
 
-      await expect(
-        new Fans(context).segments.count({} as CountFansInput),
-      ).rejects.toThrow(LayloConfigurationError);
       await expect(
         new Fans(context).segments.count({
           signUpType: "fax",
         } as unknown as CountFansInput),
       ).rejects.toThrow(/signUpType/);
-      await expect(
-        new Fans(context).segments.count(
-          undefined as unknown as CountFansInput,
-        ),
-      ).rejects.toThrow(LayloConfigurationError);
       expect(calls).toHaveLength(0);
     });
 
@@ -403,6 +412,192 @@ describe("Fans", () => {
         await vi.runAllTimersAsync();
 
         await expect(result).resolves.toBe(3);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
+  describe("segments.breakdown", () => {
+    it("sends groupBy and limit with the filters and returns the full body", async () => {
+      const response = {
+        numberOfFans: 42,
+        breakdown: {
+          computedAt: "2026-09-01T00:00:00.000Z",
+          groupBy: "state",
+          locations: [
+            {
+              city: null,
+              country: "United States",
+              fans: 21,
+              percentage: 50,
+              state: "New York",
+            },
+          ],
+        },
+      };
+      const { context, apiCalls } = fakeContext([json(200, response)], {
+        apiKey: "customer-key-1",
+      });
+
+      const segment = await new Fans(context).segments.breakdown({
+        groupBy: "state",
+        limit: 10,
+        signUpType: "sms",
+        locations: [{ country: "US" }],
+      });
+
+      expect(segment).toEqual(response);
+      const url = new URL(apiCalls()[0]?.url ?? "");
+      expect(url.pathname).toBe("/api/v1/fans/segments");
+      expect(Object.fromEntries(url.searchParams)).toEqual({
+        groupBy: "state",
+        limit: "10",
+        signUpType: "sms",
+        locations: '{"country":"US"}',
+      });
+    });
+
+    it("rejects a missing groupBy before any request", async () => {
+      const { context, calls } = fakeContext([], { apiKey: "customer-key-1" });
+
+      await expect(
+        new Fans(context).segments.breakdown({} as BreakdownFansInput),
+      ).rejects.toThrow(/groupBy/);
+      expect(calls).toHaveLength(0);
+    });
+  });
+
+  describe("list", () => {
+    it("issues GET /v1/fans with no query by default and returns the page", async () => {
+      const page = {
+        data: { fans: [] },
+        page_info: { has_more: false, next_cursor: null },
+      };
+      const { context, apiCalls } = fakeContext([json(200, page)], {
+        apiKey: "customer-key-1",
+      });
+
+      await expect(new Fans(context).list()).resolves.toEqual(page);
+      const [call] = apiCalls();
+      expect(call?.url).toBe("https://api.example.test/api/v1/fans");
+      expect(call?.init.method).toBe("GET");
+    });
+
+    it("sends filters, sort, and paging", async () => {
+      const { context, apiCalls } = fakeContext([json(200, {})], {
+        apiKey: "customer-key-1",
+      });
+
+      await new Fans(context).list({
+        signUpType: "email",
+        locations: [{ country: "US" }],
+        signedUpAfter: new Date("2026-01-01T00:00:00.000Z"),
+        sort: "joinDateAsc",
+        cursor: "cursor-1",
+        limit: 100,
+      });
+
+      const url = new URL(apiCalls()[0]?.url ?? "");
+      expect(Object.fromEntries(url.searchParams)).toEqual({
+        signUpType: "email",
+        locations: '{"country":"US"}',
+        signedUpAfter: "2026-01-01T00:00:00.000Z",
+        sort: "joinDateAsc",
+        cursor: "cursor-1",
+        limit: "100",
+      });
+    });
+  });
+
+  describe("activity.list", () => {
+    it("issues GET for the encoded fanRef and returns the page", async () => {
+      const page = {
+        data: { events: [] },
+        page_info: { has_more: true, next_cursor: "cursor-2" },
+      };
+      const { context, apiCalls } = fakeContext([json(200, page)], {
+        apiKey: "customer-key-1",
+      });
+
+      await expect(
+        new Fans(context).activity.list("a/b", {
+          cursor: "cursor-1",
+          limit: 10,
+        }),
+      ).resolves.toEqual(page);
+      const [call] = apiCalls();
+      expect(call?.url).toBe(
+        "https://api.example.test/api/v1/fans/a%2Fb/activity?cursor=cursor-1&limit=10",
+      );
+      expect(call?.init.method).toBe("GET");
+    });
+
+    it("rejects a null or blank fanRef before any request", async () => {
+      const { context, calls } = fakeContext([], { apiKey: "customer-key-1" });
+      const { activity } = new Fans(context);
+
+      await expect(activity.list(null as unknown as string)).rejects.toThrow(
+        LayloConfigurationError,
+      );
+      await expect(activity.list(" ")).rejects.toThrow(LayloConfigurationError);
+      expect(calls).toHaveLength(0);
+    });
+  });
+
+  describe("lookup", () => {
+    it("issues POST /v1/fans/lookup and unwraps fanRef", async () => {
+      const { context, apiCalls } = fakeContext(
+        [json(200, { fanRef: "fan-ref-1" })],
+        { apiKey: "customer-key-1" },
+      );
+
+      await expect(
+        new Fans(context).lookup({ email: "fan@example.invalid" }),
+      ).resolves.toBe("fan-ref-1");
+      const [call] = apiCalls();
+      expect(call?.url).toBe("https://api.example.test/api/v1/fans/lookup");
+      expect(call?.init.method).toBe("POST");
+      expect(bodyOf(call)).toEqual({ email: "fan@example.invalid" });
+    });
+
+    it("returns a batch's answers in order", async () => {
+      const { context } = fakeContext(
+        [json(200, { fanRef: ["fan-ref-1", null] })],
+        { apiKey: "customer-key-1" },
+      );
+
+      const fanRefs = await new Fans(context).lookup({
+        phone: ["+12025550100", "+12025550101"],
+      });
+
+      expectTypeOf(fanRefs).toEqualTypeOf<(string | null)[]>();
+      expect(fanRefs).toEqual(["fan-ref-1", null]);
+    });
+
+    it("rejects more than 500 contacts before any request", async () => {
+      const { context, calls } = fakeContext([], { apiKey: "customer-key-1" });
+
+      await expect(
+        new Fans(context).lookup({
+          email: Array.from({ length: 501 }, () => "fan@example.invalid"),
+        }),
+      ).rejects.toThrow(LayloConfigurationError);
+      expect(calls).toHaveLength(0);
+    });
+
+    it("retries a 503, since a lookup only reads", async () => {
+      vi.useFakeTimers();
+      try {
+        const { context } = fakeContext(
+          [json(503, {}), json(200, { fanRef: null })],
+          { apiKey: "customer-key-1" },
+        );
+        const lookup = new Fans(context).lookup({ phone: "+12025550100" });
+
+        await vi.runAllTimersAsync();
+
+        await expect(lookup).resolves.toBeNull();
       } finally {
         vi.useRealTimers();
       }

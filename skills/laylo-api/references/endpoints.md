@@ -197,12 +197,91 @@ events, not distinct fans.
 
 `status` can be `"failure"` on a 200. Contact details are never echoed back.
 
+## GET /v1/fans
+
+Takes every `GET /v1/fans/segments` filter below, plus:
+
+| Query    | Notes                                                 |
+| -------- | ----------------------------------------------------- |
+| `sort`   | `joinDateDesc` (default) or `joinDateAsc`.            |
+| `cursor` | `next_cursor` from a page with the same sort/filters. |
+| `limit`  | 1 to 100, default 50.                                 |
+
+```json
+{
+  "data": {
+    "fans": [
+      {
+        "fanRef": "AbXUI-hLqyEtQI04guaTqWfUyDkiJBps",
+        "maskedEmail": null,
+        "maskedPhone": "+1*******",
+        "joinedAt": "2026-08-11T22:37:58.669Z",
+        "lastEngagedAt": "2026-09-02T18:52:54.725Z",
+        "location": {
+          "city": "Brooklyn",
+          "state": "New York",
+          "country": "United States"
+        },
+        "instagram": { "username": "examplefan", "followerCount": 1958 },
+        "rsvpCount": 2,
+        "totalRevenue": 52.91
+      }
+    ]
+  },
+  "page_info": { "has_more": false, "next_cursor": null }
+}
+```
+
+Emails and phone numbers are always masked. `fanRef` is an opaque id that only
+works on this customer's account. `totalRevenue` sums currencies without
+converting them. An unknown query parameter returns 400.
+
+## POST /v1/fans/lookup
+
+Body: exactly one of `email` or `phone` (E.164), as a string or an array of 1
+to 500. Returns the contact's `fanRef`, null unless it currently subscribes. An
+array comes back as an array in request order.
+
+```json
+{ "fanRef": "AbXUI-hLqyEtQI04guaTqWfUyDkiJBps" }
+```
+
+It only reads, so it's safe to retry.
+
+## GET /v1/fans/{fanRef}/activity
+
+Query: `cursor`, and `limit` (1 to 100, default 25). Events come newest first.
+
+```json
+{
+  "data": {
+    "events": [
+      {
+        "kind": "conversion",
+        "action": "PURCHASE",
+        "title": "VIP ticket",
+        "amount": 59.5,
+        "conversionId": "user_123:PURCHASE:VIP ticket",
+        "productId": null,
+        "source": null,
+        "occurredAt": "2026-08-25T19:30:00.000Z"
+      }
+    ]
+  },
+  "page_info": { "has_more": false, "next_cursor": null }
+}
+```
+
+`kind` is `drop_rsvp`, `profile_signup`, `presale_code`, `store_purchase`,
+`conversion`, or `click`. A malformed `fanRef`, one from another account, and a
+fan who no longer follows the customer all return 404.
+
 ## POST /v1/fans/subscribed and POST /v1/fans/unsubscribed
 
 Body: exactly one of `{ "email": "…" }` or `{ "phone": "+12025550100" }`.
 
 ```json
-{ "isSubscribed": true }
+{ "isSubscribed": true, "fanRef": "AbXUI-hLqyEtQI04guaTqWfUyDkiJBps" }
 ```
 
 ```json
@@ -211,7 +290,7 @@ Body: exactly one of `{ "email": "…" }` or `{ "phone": "+12025550100" }`.
 
 To check several contacts at once, send either field as an array of 1 to 500,
 such as `{ "phone": ["+12025550100", "+12025550101"] }`. The answer is then an
-array in request order, `{ "isSubscribed": [true, false] }`, even for a
+array in request order, such as `"isSubscribed": [true, false]`, even for a
 one-item array; contacts are never echoed back. Any invalid entry rejects the
 whole request with a 400 naming its index, such as `phone[3]`, and so does an
 empty array or one longer than 500.
@@ -223,7 +302,7 @@ has since opted out. Both checks are reads and are safe to retry.
 
 | Query                   | Notes                                              |
 | ----------------------- | -------------------------------------------------- |
-| `signUpType`            | **Required.** `sms` or `email`.                    |
+| `signUpType`            | `sms` or `email`. Leave it out to count every fan. |
 | `dropIds`               | Repeatable. Fans who purchased any of these drops. |
 | `excludedDropIds`       | Repeatable.                                        |
 | `conversionIds`         | Repeatable. Ids from `GET /v1/conversions`.        |
@@ -232,6 +311,8 @@ has since opted out. Both checks are reads and are safe to retry.
 | `excludedLocations`     | Repeatable, same shape.                            |
 | `signedUpAfter`         | ISO 8601, inclusive.                               |
 | `signedUpBefore`        | ISO 8601, exclusive.                               |
+| `groupBy`               | `country`, `state`, or `city`. Adds `breakdown`.   |
+| `limit`                 | Places in the breakdown, 1 to 250 (default 25).    |
 
 A location is `{"country":"US"}`, `{"country":"US","state":"CA"}`, or
 `{"country":"US","state":"CA","city":"Los Angeles","radius":25}`. Repeated
@@ -246,6 +327,30 @@ values match any of them.
 ```json
 { "numberOfFans": 42 }
 ```
+
+With `groupBy=state`:
+
+```json
+{
+  "numberOfFans": 42,
+  "breakdown": {
+    "computedAt": "2026-09-01T00:00:00.000Z",
+    "groupBy": "state",
+    "locations": [
+      {
+        "country": "United States",
+        "state": "New York",
+        "city": null,
+        "fans": 21,
+        "percentage": 50
+      }
+    ]
+  }
+}
+```
+
+Places come most fans first and are cached for up to an hour. Fans with no known
+location are only in `numberOfFans`, and a fan in several places counts in each.
 
 ```sh
 # with integrator credentials, add the token mint from SKILL.md and

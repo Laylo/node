@@ -26,9 +26,12 @@ are in [references/endpoints.md](references/endpoints.md).
 | `GET /v1/conversions`                   | What conversion definitions exist (tickets, merch, RSVPs, …)?   |
 | `GET /v1/conversions/counts`            | How many conversion events and how much revenue, per action?    |
 | `POST /v1/conversions/events`           | Record a purchase, check-in, click, etc. for a fan (write)      |
+| `GET /v1/fans`                          | Who are the customer's fans (contact details masked)?           |
+| `POST /v1/fans/lookup`                  | What is the `fanRef` for this email or phone?                   |
+| `GET /v1/fans/{fanRef}/activity`        | What has this fan done with the customer?                       |
 | `POST /v1/fans/subscribed`              | Does this email or phone currently subscribe?                   |
 | `POST /v1/fans/unsubscribed`            | Did this contact subscribe once and later unsubscribe?          |
-| `GET /v1/fans/segments`                 | How many fans match a segment (channel, drops, place, date)?    |
+| `GET /v1/fans/segments`                 | How many fans match a segment, and where are they?              |
 | `POST /v1/fans/subscriptions`           | Subscribe a fan by email and/or phone, optionally RSVP (write)  |
 | `GET /v1/messages`                      | Which segment messages went out, or are scheduled to?           |
 | `POST /v1/messages/sms`                 | Text up to 200 subscribed phone numbers (write)                 |
@@ -46,16 +49,27 @@ Laylo dashboard features you can't verify.
 
 ### Exact names
 
-Don't guess field names. The API ignores query parameters it doesn't know,
-so a misspelled filter returns an unfiltered answer that looks right, and a
+Don't guess field names. Most endpoints ignore query parameters they don't
+know, so a misspelled filter returns an unfiltered answer that looks right, and a
 misread response key reads as missing. Check
 [references/endpoints.md](references/endpoints.md) before writing a call you
 haven't seen here. The ones that are easiest to get wrong:
 
-- `GET /v1/fans/segments` query: `signUpType` (required, `sms` or `email`),
+- `GET /v1/fans/segments` query: `signUpType` (`sms` or `email`; leave it out
+  to count every fan),
   `dropIds`, `excludedDropIds`, `conversionIds`, `excludedConversionIds`,
   `locations`, `excludedLocations`, `signedUpAfter` (inclusive),
   `signedUpBefore` (exclusive). Response: `{ "numberOfFans": 42 }`.
+  Add `groupBy` (`country`, `state`, or `city`) to also get a `breakdown` of
+  where those fans are, and `limit` (up to 250) for how many places.
+- `GET /v1/fans` query: the same filters plus `sort` (`joinDateDesc`, the
+  default, or `joinDateAsc`), `cursor`, and `limit` (up to 100). Response:
+  `{ data: { fans }, page_info }`. It rejects a parameter it doesn't know.
+- `POST /v1/fans/lookup` takes `email` or `phone` like the subscription checks
+  and returns `{ "fanRef": "…" }`, null for a contact who doesn't currently
+  subscribe.
+- `GET /v1/fans/{fanRef}/activity` query: `cursor`, `limit` (up to 100).
+  Response: `{ data: { events }, page_info }`.
 - `GET /v1/conversions/counts` query: `action`, `productId`, `startDate`,
   `endDate`, `interval` (`day`, `week`, or `month`). Daily buckets start at midnight Pacific, so bound a calendar day or month
   in Pacific time (`-07:00` in summer, `-08:00` in winter). A UTC window picks
@@ -63,10 +77,10 @@ haven't seen here. The ones that are easiest to get wrong:
   Response: `{ startDate, endDate, interval, counts: [{ action, total, revenue, series }] }`.
 - `GET /v1/messages` query: `status` (`sent`, the default, or `scheduled`),
   `cursor`, `limit`. Response: `{ data: { messages }, page_info }`.
-- `POST /v1/fans/subscribed` returns `{ "isSubscribed": true }`, and
+- `POST /v1/fans/subscribed` returns `{ "isSubscribed": true, "fanRef": "…" }`, and
   `POST /v1/fans/unsubscribed` returns `{ "isUnsubscribed": false }`. Send
-  `email` or `phone` as an array of up to 500 to get an array of booleans in
-  request order.
+  `email` or `phone` as an array of up to 500 to get each field as an
+  array in request order.
 - `POST /v1/fans/subscriptions` takes `email`, `phone`, or both, and an
   optional `dropId`. Given both, the two records are linked as the same person
   and each keeps its own id; if only one subscribes, the other comes back in
@@ -75,7 +89,7 @@ haven't seen here. The ones that are easiest to get wrong:
   array of up to 200), and returns `{ "queued": 1, "skipped": [{ "index": 1,
 "reason": "not_subscribed" }] }`.
 - `POST /v1/messages/segments` takes `message`, `segment` (the segment
-  count's filters as a JSON object, with `signUpType` `sms` or `email` and
+  count's filters as a JSON object, with `signUpType` (`sms` or `email`) required and
   `locations` as plain objects), and `timezone`. An email segment also needs
   `email: { subject, ctaUrl?, ctaText? }`. `POST /v1/messages/segments/scheduled`
   adds `sendAt`, a local time in `timezone` with no offset
@@ -280,6 +294,10 @@ Common mappings:
   `signedUpAfter=2026-01-01T00:00:00Z`
 - "Is fan@example.com still subscribed?" → `POST /v1/fans/subscribed` with
   `{"email":"fan@example.com"}`
+- "Where are my SMS fans?" → `GET /v1/fans/segments` with
+  `signUpType=sms&groupBy=city`
+- "What has fan@example.com done?" → `POST /v1/fans/lookup`, then
+  `GET /v1/fans/{fanRef}/activity`
 - "Ticket sales this week?" → `GET /v1/conversions/counts` with
   `action=PURCHASE&startDate=…`
 - "Which artists can I act as?" → `GET /v1/customers`, then send each `id` as

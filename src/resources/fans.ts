@@ -5,6 +5,14 @@ import { isoSignUpBounds, type WithDateSignUpBounds } from "../core/time.js";
 import type {
   Contact,
   ContactBatch,
+  FanActivityPage,
+  FanBatchLookupResponse,
+  FanLookupResponse,
+  FanPage,
+  ListFanActivityParams,
+  ListFansParams,
+  SegmentBreakdownGroupBy,
+  SegmentBreakdownResponse,
   SegmentCountResponse,
   SegmentFilters,
   SubscribeFanRequest,
@@ -67,10 +75,30 @@ export type SubscribeFanInput = WithDeprecatedConsent<
 /**
  * Filters for counting the fans in a segment. Identical to the API's query
  * parameters except the sign-up bounds also accept a `Date`, which is sent as
- * its ISO 8601 string. Only `signUpType` is required.
+ * its ISO 8601 string. Leave out `signUpType` to count fans on any channel.
  * @see https://developers.laylo.com/api-reference/fans/fans.segments.list
  */
 export type CountFansInput = WithDateSignUpBounds<SegmentFilters>;
+
+/**
+ * A segment's filters plus what to group its fans by, and how many places to
+ * return.
+ * @see https://developers.laylo.com/api-reference/fans/fans.segments.list
+ */
+export type BreakdownFansInput = CountFansInput & {
+  /** Group the fans by `"country"`, `"state"`, or `"city"`. */
+  groupBy: SegmentBreakdownGroupBy;
+  /** How many places to return, from 1 to 250. Defaults to 25. */
+  limit?: number;
+};
+
+/**
+ * Filters, sort, and paging for listing fans. Identical to the API's query
+ * parameters except the sign-up bounds also accept a `Date`, which is sent as
+ * its ISO 8601 string.
+ * @see https://developers.laylo.com/api-reference/fans/fans.list
+ */
+export type ListFansInput = WithDateSignUpBounds<ListFansParams>;
 
 // Statically-typed callers serialize an absent optional field as null, so null
 // means "not given" just like undefined.
@@ -158,6 +186,26 @@ const assertNoDeclinedConsent = (fan: Record<string, unknown>) => {
 const encodeLocations = (locations: SegmentFilters["locations"]) =>
   locations?.map((location) => JSON.stringify(location));
 
+const toSegmentQuery = (filters: CountFansInput) => {
+  const { signUpType } = filters;
+  if (isGiven(signUpType) && signUpType !== "sms" && signUpType !== "email") {
+    throw new LayloConfigurationError(
+      'signUpType must be "sms" or "email", or left out to match fans on any channel',
+    );
+  }
+
+  return {
+    signUpType,
+    dropIds: filters.dropIds,
+    excludedDropIds: filters.excludedDropIds,
+    conversionIds: filters.conversionIds,
+    excludedConversionIds: filters.excludedConversionIds,
+    locations: encodeLocations(filters.locations),
+    excludedLocations: encodeLocations(filters.excludedLocations),
+    ...isoSignUpBounds(filters),
+  };
+};
+
 /**
  * Fan segment reads, exposed as `laylo.fans.segments`.
  * @see https://developers.laylo.com/api-reference/fans/fans.segments.list
@@ -166,11 +214,12 @@ export class FanSegments extends APIResource {
   /**
    * Counts the customer's fans matching a set of filters, the way the
    * audience builder on the Laylo dashboard does. `signUpType` picks the
-   * contact channel to count; the other filters narrow by drops purchased,
-   * conversions, location, and sign-up time. Array filters match any of
+   * contact channel to count, or every fan when it's left out; the other
+   * filters narrow by drops purchased, conversions, location, and sign-up
+   * time. Array filters match any of
    * their values. An empty array is left out of the request entirely, so it
    * switches that filter off rather than matching no fan.
-   * @param filters The segment's filters; `signUpType` is required.
+   * @param filters The segment's filters. Leave them out to count every fan.
    * @param options Per-call overrides.
    * @returns The number of matching fans.
    * @example
@@ -184,44 +233,133 @@ export class FanSegments extends APIResource {
    * @see https://developers.laylo.com/api-reference/fans/fans.segments.list
    */
   async count(
-    filters: CountFansInput,
+    filters: CountFansInput = {},
     options?: RequestOptions,
   ): Promise<number> {
-    if (filters?.signUpType !== "sms" && filters?.signUpType !== "email") {
-      throw new LayloConfigurationError(
-        'signUpType is required and must be "sms" or "email"',
-      );
-    }
-
     const { numberOfFans } = await this.request<SegmentCountResponse>(
       {
         method: "GET",
         path: "/v1/fans/segments",
-        query: {
-          signUpType: filters.signUpType,
-          dropIds: filters.dropIds,
-          excludedDropIds: filters.excludedDropIds,
-          conversionIds: filters.conversionIds,
-          excludedConversionIds: filters.excludedConversionIds,
-          locations: encodeLocations(filters.locations),
-          excludedLocations: encodeLocations(filters.excludedLocations),
-          ...isoSignUpBounds(filters),
-        },
+        query: toSegmentQuery(filters),
       },
       options,
     );
     return numberOfFans;
   }
+
+  /**
+   * Counts a segment's fans like `count()`, and breaks them down by where
+   * they're located, most fans first. Fans with no known location are in
+   * `numberOfFans` but not in the breakdown, and a fan located in several
+   * places counts in each. With a `locations` or `excludedLocations` filter,
+   * only the places the filter matched are counted. The breakdown is cached
+   * for up to an hour.
+   * @param input What to group by, the segment's filters, and how many places
+   * to return (default 25, up to 250).
+   * @param options Per-call overrides.
+   * @returns The number of matching fans and the breakdown.
+   * @example
+   * ```ts
+   * const { numberOfFans, breakdown } = await laylo.fans.segments.breakdown({
+   *   groupBy: "city",
+   *   signUpType: "sms",
+   *   limit: 10,
+   * });
+   * for (const { city, fans, percentage } of breakdown.locations) {
+   *   console.log(city, fans, percentage);
+   * }
+   * ```
+   * @see https://developers.laylo.com/api-reference/fans/fans.segments.list
+   */
+  async breakdown(
+    input: BreakdownFansInput,
+    options?: RequestOptions,
+  ): Promise<SegmentBreakdownResponse> {
+    // Without groupBy the API returns a bare count, with no breakdown to read.
+    if (!isGiven(input?.groupBy)) {
+      throw new LayloConfigurationError(
+        'groupBy is required and must be "country", "state", or "city"',
+      );
+    }
+
+    return this.request<SegmentBreakdownResponse>(
+      {
+        method: "GET",
+        path: "/v1/fans/segments",
+        query: {
+          ...toSegmentQuery(input),
+          groupBy: input.groupBy,
+          limit: input.limit,
+        },
+      },
+      options,
+    );
+  }
 }
 
 /**
- * Fan operations, exposed as `laylo.fans`: subscription checks, subscribing
- * a fan, and segment counts.
+ * A fan's activity, exposed as `laylo.fans.activity`.
+ * @see https://developers.laylo.com/api-reference/fans/fans.activity.list
+ */
+export class FanActivity extends APIResource {
+  /**
+   * Lists one fan's activity with the customer, newest first, one page at a
+   * time: drop RSVPs, the profile signup, presale codes, store purchases,
+   * conversions, and link clicks. Pass `page_info.next_cursor` as `cursor` to
+   * get the next page. A malformed `fanRef`, one from another account, and a
+   * fan who no longer follows the customer all fail with `NotFoundError`.
+   * @param fanRef The fan's `fanRef`, from `laylo.fans.list()` or
+   * `laylo.fans.lookup()`.
+   * @param params Optional cursor and page size (default 25, up to 100).
+   * @param options Per-call overrides.
+   * @returns A page of events and its `page_info`.
+   * @example
+   * ```ts
+   * const fanRef = await laylo.fans.lookup({ email: "fan@example.com" });
+   * if (fanRef) {
+   *   const { data } = await laylo.fans.activity.list(fanRef);
+   *   for (const { kind, title, occurredAt } of data.events) {
+   *     console.log(occurredAt, kind, title);
+   *   }
+   * }
+   * ```
+   * @see https://developers.laylo.com/api-reference/fans/fans.activity.list
+   */
+  async list(
+    fanRef: string,
+    params: ListFanActivityParams = {},
+    options?: RequestOptions,
+  ): Promise<FanActivityPage> {
+    // A listed fan's fanRef can be null, which would be sent as "null".
+    if (typeof fanRef !== "string" || fanRef.trim() === "") {
+      throw new LayloConfigurationError("fanRef must be a non-empty string");
+    }
+
+    return this.request<FanActivityPage>(
+      {
+        method: "GET",
+        path: `/v1/fans/${encodeURIComponent(fanRef)}/activity`,
+        query: { cursor: params.cursor, limit: params.limit },
+      },
+      options,
+    );
+  }
+}
+
+/**
+ * Fan operations, exposed as `laylo.fans`: listing fans and their activity,
+ * looking one up, subscription checks, subscribing a fan, and segment counts.
  * @see https://developers.laylo.com/guides/subscriptions
  */
 export class Fans extends APIResource {
-  /** Segments: `laylo.fans.segments.count()`. */
+  /**
+   * Segments: `laylo.fans.segments.count()` and
+   * `laylo.fans.segments.breakdown()`.
+   */
   readonly segments: FanSegments;
+
+  /** A fan's activity: `laylo.fans.activity.list()`. */
+  readonly activity: FanActivity;
 
   /**
    * @param context The client's shared transport, token provider, and default
@@ -230,6 +368,119 @@ export class Fans extends APIResource {
   constructor(context: ResourceContext) {
     super(context);
     this.segments = new FanSegments(context);
+    this.activity = new FanActivity(context);
+  }
+
+  /**
+   * Lists the customer's fans, one page at a time, newest join first unless
+   * `sort` is `"joinDateAsc"`. It takes the same filters as
+   * `laylo.fans.segments.count()`. Emails and phone numbers are masked; use
+   * `fanRef` to identify a fan, such as in `laylo.fans.activity.list()`. Pass
+   * `page_info.next_cursor` as `cursor`, with the same sort and filters, to
+   * get the next page.
+   * @param params Optional filters, sort, cursor, and page size (default 50,
+   * up to 100).
+   * @param options Per-call overrides.
+   * @returns A page of fans and its `page_info`.
+   * @example
+   * ```ts
+   * let cursor: string | undefined;
+   * do {
+   *   const { data, page_info } = await laylo.fans.list({
+   *     signUpType: "sms",
+   *     cursor,
+   *   });
+   *   for (const { fanRef, joinedAt, location } of data.fans) {
+   *     console.log(fanRef, joinedAt, location?.city);
+   *   }
+   *   cursor = page_info.next_cursor ?? undefined;
+   * } while (cursor);
+   * ```
+   * @see https://developers.laylo.com/api-reference/fans/fans.list
+   */
+  async list(
+    params: ListFansInput = {},
+    options?: RequestOptions,
+  ): Promise<FanPage> {
+    return this.request<FanPage>(
+      {
+        method: "GET",
+        path: "/v1/fans",
+        query: {
+          ...toSegmentQuery(params),
+          sort: params.sort,
+          cursor: params.cursor,
+          limit: params.limit,
+        },
+      },
+      options,
+    );
+  }
+
+  /**
+   * Looks up the `fanRef` of a contact: exactly one of an email address or a
+   * phone number in E.164 format. It's null unless the contact currently
+   * subscribes to the customer.
+   * @param contact The email or phone to look up.
+   * @param options Per-call overrides.
+   * @returns The fan's `fanRef`, or null.
+   * @example
+   * ```ts
+   * const fanRef = await laylo.fans.lookup({ phone: "+12025550100" });
+   * ```
+   * @see https://developers.laylo.com/api-reference/fans/fans.lookup
+   */
+  async lookup(
+    contact: Contact,
+    options?: RequestOptions,
+  ): Promise<string | null>;
+  /**
+   * Looks up to 500 contacts on one channel in a single request. The answers
+   * come back in the same order, one per contact. An invalid entry fails the
+   * whole call with `BadRequestError` naming its index. An empty array or more
+   * than 500 throws `LayloConfigurationError` before anything is sent.
+   * @param contacts The emails or phones to look up.
+   * @param options Per-call overrides.
+   * @returns Each contact's `fanRef` or null, in request order.
+   * @see https://developers.laylo.com/api-reference/fans/fans.lookup
+   */
+  async lookup(
+    contacts: ContactBatch,
+    options?: RequestOptions,
+  ): Promise<(string | null)[]>;
+  /**
+   * Looks up one contact or a batch when the caller holds either form.
+   * @param contact One contact, or a batch on one channel.
+   * @param options Per-call overrides.
+   * @returns One answer, or one per contact in request order.
+   */
+  async lookup(
+    contact: Contact | ContactBatch,
+    options?: RequestOptions,
+  ): Promise<string | null | (string | null)[]>;
+  /**
+   * @param contact One contact, or a batch on one channel.
+   * @param options Per-call overrides.
+   * @returns One answer, or one per contact in request order.
+   */
+  async lookup(
+    contact: Contact | ContactBatch,
+    options?: RequestOptions,
+  ): Promise<string | null | (string | null)[]> {
+    assertExactlyOneChannel(contact);
+    assertContactBatchSize(contact);
+    const { fanRef } = await this.request<
+      FanLookupResponse | FanBatchLookupResponse
+    >(
+      {
+        method: "POST",
+        path: "/v1/fans/lookup",
+        body: contact,
+        idempotent: true,
+      },
+      options,
+    );
+    return fanRef;
   }
 
   /**
