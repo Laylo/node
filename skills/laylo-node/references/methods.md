@@ -186,6 +186,88 @@ type TrackConversionEventInput = {
 Returns `{ status: "success" | "failure", tracked }`. `tracked` echoes the
 event with contact fields replaced by `hasEmail` and `hasPhone` flags.
 
+## fans.list(params?)
+
+Takes every `fans.segments.count` filter below, plus:
+
+| Param    | Type                              | Default          |
+| -------- | --------------------------------- | ---------------- |
+| `sort`   | `"joinDateDesc" \| "joinDateAsc"` | `"joinDateDesc"` |
+| `cursor` | `string`                          | none             |
+| `limit`  | `number` (1 to 100)               | 50               |
+
+Returns:
+
+```ts
+type FanPage = {
+  data: {
+    fans: {
+      fanRef: string | null; // opaque id, valid only on this account
+      maskedEmail: string | null; // "f***@g***.com"
+      maskedPhone: string | null; // "+44*******"
+      joinedAt: string | null; // ISO 8601
+      lastEngagedAt: string | null; // ISO 8601
+      location: {
+        city: string | null;
+        state: string | null;
+        country: string | null;
+      } | null;
+      instagram: { username: string; followerCount: number | null } | null;
+      rsvpCount: number; // drops, store items, and conversions engaged with
+      totalRevenue: number; // summed across currencies without conversion
+    }[];
+  };
+  page_info: { has_more: boolean; next_cursor: string | null };
+};
+```
+
+A cursor only works with the sort and filters it came from.
+
+## fans.lookup(contact)
+
+`contact` is exactly one of `{ email }` or `{ phone }` (E.164), or an array of
+1 to 500 on one channel. Returns the fan's `fanRef`, or `null` when the contact
+doesn't currently subscribe; an array returns `(string | null)[]` in request
+order. Invalid entries and batch sizes fail the way they do for
+`fans.isSubscribed`.
+
+## fans.activity.list(fanRef, params?)
+
+| Param    | Type                | Default |
+| -------- | ------------------- | ------- |
+| `cursor` | `string`            | none    |
+| `limit`  | `number` (1 to 100) | 25      |
+
+Returns one fan's events with the customer, newest first:
+
+```ts
+type FanActivityPage = {
+  data: {
+    events: {
+      kind:
+        | "drop_rsvp"
+        | "profile_signup"
+        | "presale_code"
+        | "store_purchase"
+        | "conversion"
+        | "click";
+      occurredAt: string; // ISO 8601
+      title: string | null; // drop, store item, conversion, or link name
+      action: string | null; // for conversions and clicks, like "PURCHASE"
+      amount: number | null; // a conversion's order total
+      productId: string | null; // drop or store item
+      conversionId: string | null;
+      source: string | null; // a channel, referring domain, or integration
+    }[];
+  };
+  page_info: { has_more: boolean; next_cursor: string | null };
+};
+```
+
+A malformed `fanRef`, one from another account, and a fan who no longer follows
+the customer all throw `NotFoundError`. A null or blank `fanRef` throws
+`LayloConfigurationError` before any request.
+
 ## fans.isSubscribed(contact) / fans.isUnsubscribed(contact)
 
 `contact` is exactly one of `{ email }` or `{ phone }` (E.164). Each returns a
@@ -198,11 +280,11 @@ before anything is sent. `isUnsubscribed` is true only for a contact who subscri
 point and has since opted out. A contact who never subscribed is false for
 both.
 
-## fans.segments.count(filters)
+## fans.segments.count(filters?)
 
 | Filter                  | Type                | Notes                           |
 | ----------------------- | ------------------- | ------------------------------- |
-| `signUpType`            | `"sms" \| "email"`  | required                        |
+| `signUpType`            | `"sms" \| "email"`  | leave out to count every fan    |
 | `dropIds`               | `string[]`          | fans who purchased any of these |
 | `excludedDropIds`       | `string[]`          |                                 |
 | `conversionIds`         | `string[]`          | from `conversions.list()`       |
@@ -223,6 +305,32 @@ and an empty array turns the filter off.
   that many miles of the city.
 
 Returns a `number`: the count of matching fans.
+
+## fans.segments.breakdown(input)
+
+Takes the same filters plus `groupBy` (`"country"`, `"state"`, or `"city"`,
+required) and `limit` (1 to 250 places, default 25). Returns:
+
+```ts
+type SegmentBreakdownResponse = {
+  numberOfFans: number;
+  breakdown: {
+    computedAt: string; // ISO 8601; cached for up to an hour
+    groupBy: "country" | "state" | "city";
+    locations: {
+      country: string | null;
+      state: string | null; // null when grouping by country
+      city: string | null; // null unless grouping by city
+      fans: number;
+      percentage: number; // of the segment's fans
+    }[]; // most fans first
+  };
+};
+```
+
+Fans with no known location are in `numberOfFans` but not in the breakdown, and
+a fan located in several places counts in each, so the places don't add up to
+the total. With a location filter, only the places it matched are counted.
 
 ## fans.subscribe(fan)
 

@@ -25,9 +25,13 @@ trailing `RequestOptions` (`apiKey`, `creatorId`, `signal`, `timeoutMs`,
 | `conversions.list(params?)`                  | What conversion definitions exist (tickets, merch, RSVPs, …)?     |
 | `conversions.counts.list(params?)`           | How many conversion events and how much revenue, per action?      |
 | `conversions.events.track(event)`            | Record a purchase, check-in, click, etc. for a fan (write)        |
+| `fans.list(params?)`                         | Who are the customer's fans (contact details masked)?             |
+| `fans.lookup(contact)`                       | What is the `fanRef` for this email or phone?                     |
+| `fans.activity.list(fanRef, params?)`        | What has this fan done with the customer?                         |
 | `fans.isSubscribed(contact)`                 | Does this email or phone currently subscribe?                     |
 | `fans.isUnsubscribed(contact)`               | Did this contact subscribe once and later unsubscribe?            |
-| `fans.segments.count(filters)`               | How many fans match a segment (channel, drops, place, date)?      |
+| `fans.segments.count(filters?)`              | How many fans match a segment (channel, drops, place, date)?      |
+| `fans.segments.breakdown(input)`             | Where are a segment's fans, by country, state, or city?           |
 | `fans.subscribe(fan)`                        | Subscribe a fan by email and/or phone, optionally RSVP (write)    |
 | `messages.list(params?)`                     | Which segment messages went out, or are scheduled to?             |
 | `messages.sms.send(sms)`                     | Text up to 200 subscribed phone numbers (write)                   |
@@ -54,13 +58,25 @@ Laylo dashboard features you can't verify.
 
 Don't guess parameter names. A misspelled field in a plain `.js` or `.mjs`
 file is silently ignored, and the call returns an unfiltered answer that looks
-right. Check [references/methods.md](references/methods.md) before writing a
+right (`fans.list` and `fans.segments` throw on an unknown filter instead).
+Check [references/methods.md](references/methods.md) before writing a
 call you haven't seen here. The ones that are easiest to get wrong:
 
-- `fans.segments.count` filters: `signUpType` (required, `"sms"` or
-  `"email"`), `dropIds`, `excludedDropIds`, `conversionIds`,
+- `fans.segments.count` filters: `signUpType` (`"sms"` or `"email"`; leave it
+  out to count every fan), `dropIds`, `excludedDropIds`, `conversionIds`,
   `excludedConversionIds`, `locations`, `excludedLocations`, `signedUpAfter`
   (inclusive), `signedUpBefore` (exclusive). It resolves to a plain `number`.
+- `fans.segments.breakdown` takes the same filters plus `groupBy` (required,
+  `"country"`, `"state"`, or `"city"`) and `limit` (up to 250), and resolves to
+  `{ numberOfFans, breakdown: { computedAt, groupBy, locations } }`.
+- `fans.list` takes the count's filters plus `sort` (`"joinDateDesc"`, the
+  default, or `"joinDateAsc"`), `cursor`, and `limit` (up to 100), and resolves
+  to `{ data: { fans }, page_info: { has_more, next_cursor } }`.
+- `fans.lookup` resolves to a `fanRef` string, or `null` for a contact who
+  doesn't currently subscribe. An array of up to 500 gives an array in the
+  same order.
+- `fans.activity.list` takes the `fanRef` first, then `cursor` and `limit`
+  (up to 100), and resolves to `{ data: { events }, page_info }`.
 - `conversions.counts.list` takes `action`, `productId`, `startDate`,
   `endDate`, and `interval` (`"day"`, `"week"`, or `"month"`), and resolves
   to `{ startDate, endDate, interval, counts: [{ action, total, revenue, series }] }`.
@@ -76,7 +92,7 @@ call you haven't seen here. The ones that are easiest to get wrong:
 - `messages.sms.send` takes `message` and `to` (one E.164 number or an array
   of up to 200), and resolves to `{ queued, skipped: [{ index, reason }] }`.
 - `messages.segments.send` takes `message`, `segment` (the count's filters,
-  `signUpType` `"sms"` or `"email"`), and `timezone`, plus
+  with `signUpType` required), and `timezone`, plus
   `email: { subject, ctaUrl?, ctaText? }` for an email segment; `.schedule` adds `sendAt`, a
   local time in `timezone` with no offset (`"2026-11-20T19:00"`). Both
   resolve to `{ id, note, sendAt, dryRun, estimate }`, where `estimate` has
@@ -253,6 +269,10 @@ Common mappings:
 - "How many SMS subscribers in California signed up this year?" →
   `fans.segments.count({ signUpType: "sms", locations: [{ country: "US", state: "CA" }], signedUpAfter: "2026-01-01T00:00:00Z" })`
 - "Is fan@example.com still subscribed?" → `fans.isSubscribed({ email })`
+- "Where are my SMS fans?" →
+  `fans.segments.breakdown({ groupBy: "city", signUpType: "sms" })`
+- "What has fan@example.com done?" → `fans.lookup({ email })`, then
+  `fans.activity.list(fanRef)`
 - "Ticket sales this week?" → `conversions.counts.list({ action: "PURCHASE", startDate })`
 - "Which artists can I act as?" → `customers.list()`, then
   `laylo.forCustomer({ creatorId: id })` for each (integrator credentials
@@ -286,12 +306,14 @@ access token, so creating them is cheap.
 ## Gotchas
 
 - Phone numbers must be E.164, like `+12025550100`.
-- Contact checks take exactly one of `{ email }` or `{ phone }`.
+- `fans.list` masks emails and phone numbers, and no method returns them in
+  full. `fanRef` only works on the account it came from.
+- Contact checks and `fans.lookup` take exactly one of `{ email }` or `{ phone }`.
 - Dates you send accept a `Date` or an ISO 8601 string with an explicit offset
   (`Z` or `-07:00`), except `billing.creditUsage`'s, which are UTC days as
   `"YYYY-MM-DD"` strings. Dates in drop and customer responses (`createdAt`,
   `endDate`) are Unix epoch **milliseconds**.
-- In `fans.segments.count`, an empty array switches that filter off. It does
+- In `fans.list` and `fans.segments`, an empty array switches that filter off. It does
   not mean "match nothing." Leave the key out rather than passing `[]`.
 - `conversions.counts.list` defaults to the last 28 days. Its daily buckets
   start at midnight Pacific, so for a calendar day or month, bound the window

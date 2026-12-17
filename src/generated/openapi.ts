@@ -170,6 +170,57 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/v1/fans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List fans */
+        get: operations["fans.list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fans/{fanRef}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List a fan's activity */
+        get: operations["fans.activity.list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fans/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Look up a fan's fanRef by phone or email */
+        post: operations["fans.lookup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/fans/segments": {
         parameters: {
             query?: never;
@@ -3035,10 +3086,10 @@ export interface operations {
                         } | null;
                         /**
                          * AnalyticsRevenue
-                         * @description Revenue attributed to this send in US dollars: tracked store orders plus ticketing (commerce) purchases from fans who received it. These are attributed purchases, so they don't equal the conversion counts.
+                         * @description Lifetime revenue attributed to this send in US dollars: tracked store orders plus ticketing (commerce) purchases credited to this send. Each purchase is credited to at most one drop or message, so these don't equal the conversion counts.
                          */
                         revenue: {
-                            /** @description Ticketing and commerce revenue in USD. */
+                            /** @description Ticketing and commerce revenue in USD, converted from each purchase's currency. */
                             commerce: number;
                             /** @description Ticketing and commerce orders. */
                             commerceOrders: number;
@@ -3490,9 +3541,9 @@ export interface operations {
             };
         };
     };
-    "fans.segments.list": {
+    "fans.list": {
         parameters: {
-            query: {
+            query?: {
                 /**
                  * @description Only include fans associated with any of these conversion IDs.
                  * @example [
@@ -3500,6 +3551,11 @@ export interface operations {
                  *     ]
                  */
                 conversionIds?: string[];
+                /**
+                 * @description Opaque cursor from a prior response, valid only with the same sort and filters.
+                 * @example eyJhZnRlciI6WzE3ODQ2NjAwMDAwMDAsIjU6ZGI6MTAxIl19
+                 */
+                cursor?: string;
                 /**
                  * @description Only include fans who purchased any of these drop IDs.
                  * @example [
@@ -3548,6 +3604,11 @@ export interface operations {
                     country: string;
                 })[];
                 /**
+                 * @description Fans per page; defaults to 50 and caps at 100.
+                 * @example 50
+                 */
+                limit?: number;
+                /**
                  * @description Location filters as a JSON-encoded array of location objects.
                  * @example [
                  *       {
@@ -3584,10 +3645,15 @@ export interface operations {
                  */
                 signedUpBefore?: string;
                 /**
-                 * @description The contact channel to count.
+                 * @description The contact channel to list. Omit it to list every fan, whatever their channel.
                  * @example sms
                  */
-                signUpType: "sms" | "email";
+                signUpType?: "sms" | "email";
+                /**
+                 * @description Newest or oldest join first, as on the web Fans page.
+                 * @example joinDateDesc
+                 */
+                sort?: "joinDateDesc" | "joinDateAsc";
             };
             header?: never;
             path?: never;
@@ -3595,7 +3661,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The number of fans matching the supplied filters. */
+            /** @description The customer's fans, one page at a time, with masked contact details only. The same rows the MCP list_fans tool returns. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3603,11 +3669,592 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "numberOfFans": 42
+                     *       "data": {
+                     *         "fans": [
+                     *           {
+                     *             "fanRef": "AbXUI-hLqyEtQI04guaTqWfUyDkiJBps",
+                     *             "instagram": {
+                     *               "followerCount": 1958,
+                     *               "username": "examplefan"
+                     *             },
+                     *             "joinedAt": "2026-08-11T22:37:58.669Z",
+                     *             "lastEngagedAt": "2026-09-02T18:52:54.725Z",
+                     *             "location": {
+                     *               "city": "Brooklyn",
+                     *               "country": "United States",
+                     *               "state": "New York"
+                     *             },
+                     *             "maskedEmail": null,
+                     *             "maskedPhone": "+1*******",
+                     *             "rsvpCount": 2,
+                     *             "totalRevenue": 52.91
+                     *           }
+                     *         ]
+                     *       },
+                     *       "page_info": {
+                     *         "has_more": true,
+                     *         "next_cursor": "eyJhZnRlciI6WzE3ODQ2NjAwMDAwMDAsIjU6ZGI6MTAxIl19"
+                     *       }
                      *     }
                      */
                     "application/json": {
-                        numberOfFans: number;
+                        data: {
+                            fans: {
+                                /** @description Opaque, stable identifier for this fan on this account only. Matches POST /v1/fans/lookup. Null only for a fan record with no Laylo id. */
+                                fanRef: string | null;
+                                /** @description The fan's largest Instagram account seen on this account's Instagram, or null. */
+                                instagram: {
+                                    followerCount: number | null;
+                                    username: string;
+                                } | null;
+                                /**
+                                 * Format: date-time
+                                 * @description When the fan joined, in ISO 8601, or null if unknown.
+                                 */
+                                joinedAt: string | null;
+                                /**
+                                 * Format: date-time
+                                 * @description When the fan last engaged, in ISO 8601, or null.
+                                 */
+                                lastEngagedAt: string | null;
+                                /** @description Where the fan is, or null if unknown. */
+                                location: {
+                                    city: string | null;
+                                    country: string | null;
+                                    state: string | null;
+                                } | null;
+                                /** @description First letter of the name and domain plus the top-level domain, like f***@g***.com. For recognising a fan, never for contacting them. */
+                                maskedEmail: string | null;
+                                /** @description Country code only, like +44*******. */
+                                maskedPhone: string | null;
+                                /** @description Drops, store items and conversions the fan engaged with. */
+                                rsvpCount: number;
+                                /** @description Conversion order totals plus store spend, summed across currencies without conversion, as the web page does. */
+                                totalRevenue: number;
+                            }[];
+                        };
+                        /**
+                         * CursorPageInfo
+                         * @description Cursor pagination state. Pass next_cursor back as the cursor query parameter to fetch the next page.
+                         */
+                        page_info: {
+                            /** @description Whether another page exists. */
+                            has_more: boolean;
+                            /** @description Opaque cursor for the next page, or null at the end. */
+                            next_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description The request body is malformed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "message": "Invalid request body"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The integrator credential or customer API key is invalid, or the customer named by X-Api-Key or X-Creator-Id could not be resolved to a Laylo account. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "message": "Invalid Customer API Key"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Customer account does not have a paid Laylo plan"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No route matches the requested path. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "message": "Route not found"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The path exists, but the HTTP method is not supported. */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "METHOD_NOT_ALLOWED",
+                     *         "message": "Method not allowed"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The request conflicts with the current resource state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CONFLICT",
+                     *         "message": "Resource state conflicts with this request"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The rate limit for this integrator and customer pair, or for a customer calling with only their API key, is exceeded. */
+            429: {
+                headers: {
+                    /** @description Seconds until the current rate-limit window resets. */
+                    "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMIT_EXCEEDED",
+                     *         "details": {
+                     *           "retryAfter": 30
+                     *         },
+                     *         "message": "Too many requests. Please try again later."
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description An unexpected server error occurred. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "message": "An unexpected error occurred"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description A dependency this operation needs is briefly unavailable, so nothing was done. Retry with backoff. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "SERVICE_UNAVAILABLE",
+                     *         "message": "Couldn't estimate what this message would cost, so it wasn't sent. Try again shortly."
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "fans.activity.list": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Opaque cursor from a prior response, valid only for the same fan.
+                 * @example eyJhZnRlciI6WzE3ODQ2NjAwMDAwMDAsIjU6ZGI6MTAxIl19
+                 */
+                cursor?: string;
+                /**
+                 * @description Events per page; defaults to 25 and caps at 100.
+                 * @example 25
+                 */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description The fan's fanRef, from GET /v1/fans, POST /v1/fans/lookup or a conversion event.
+                 * @example AbXUI-hLqyEtQI04guaTqWfUyDkiJBps
+                 */
+                fanRef: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One fan's activity with the account, newest first, as the web Fans page timeline shows it: drop RSVPs, the profile signup, presale codes (titled with the drop they unlock), Shopify store purchases, conversions, and every link and agent link click. Only this account's drops, products, conversions and clicks. Partner ticket purchases aren't included. A malformed fanRef, one issued to another account, and a fan who no longer follows the account all answer 404. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "events": [
+                     *           {
+                     *             "action": "PURCHASE",
+                     *             "amount": 52.91,
+                     *             "conversionId": "conv_tickets",
+                     *             "kind": "conversion",
+                     *             "occurredAt": "2026-09-02T18:52:54.725Z",
+                     *             "productId": null,
+                     *             "title": "Ticket order"
+                     *           },
+                     *           {
+                     *             "action": null,
+                     *             "amount": null,
+                     *             "conversionId": null,
+                     *             "kind": "drop_rsvp",
+                     *             "occurredAt": "2026-08-11T22:37:58.669Z",
+                     *             "productId": "drop_fall_tour",
+                     *             "title": "Fall tour"
+                     *           }
+                     *         ]
+                     *       },
+                     *       "page_info": {
+                     *         "has_more": false,
+                     *         "next_cursor": null
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            events: {
+                                /** @description The conversion's action, such as PURCHASE or LINK_CLICK, or for a click LINK_CLICK, TICKET_SALES_CLICK or ABANDONED_CART_CLICK; null for other kinds. */
+                                action: string | null;
+                                /** @description The conversion's order total, as the web Fans page sums it; null when there is none. */
+                                amount: number | null;
+                                /** @description The account's conversion, for conversion events. */
+                                conversionId: string | null;
+                                /**
+                                 * @description drop_rsvp, profile_signup, presale_code (productId and title are the drop the code unlocks), store_purchase (a Shopify item, also when a linked account of the fan bought it), conversion, or click (every link, Ticket Sales agent or Abandoned Cart agent link click, one event per click).
+                                 * @enum {string}
+                                 */
+                                kind: "drop_rsvp" | "profile_signup" | "presale_code" | "store_purchase" | "conversion" | "click";
+                                /**
+                                 * Format: date-time
+                                 * @description When it happened (ISO 8601).
+                                 */
+                                occurredAt: string;
+                                /** @description The account's drop or store item; null for conversions, the profile signup, a presale code whose drop is gone, and a click on anything that isn't one of the account's products. */
+                                productId: string | null;
+                                /** @description Where it came from: a channel such as instagram or import, a referring site's domain such as instagram.com, or for a conversion the integration that sent it. Only the domain of a referring URL is kept. Null when unknown, and for clicks. */
+                                source: string | null;
+                                /** @description The drop, store item, conversion or clicked link name, or null. */
+                                title: string | null;
+                            }[];
+                        };
+                        /**
+                         * CursorPageInfo
+                         * @description Cursor pagination state. Pass next_cursor back as the cursor query parameter to fetch the next page.
+                         */
+                        page_info: {
+                            /** @description Whether another page exists. */
+                            has_more: boolean;
+                            /** @description Opaque cursor for the next page, or null at the end. */
+                            next_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description The integrator credential or customer API key is invalid, or the customer named by X-Api-Key or X-Creator-Id could not be resolved to a Laylo account. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "message": "Invalid Customer API Key"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Customer account does not have a paid Laylo plan"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No route matches the requested path. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "message": "Route not found"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The path exists, but the HTTP method is not supported. */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "METHOD_NOT_ALLOWED",
+                     *         "message": "Method not allowed"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The rate limit for this integrator and customer pair, or for a customer calling with only their API key, is exceeded. */
+            429: {
+                headers: {
+                    /** @description Seconds until the current rate-limit window resets. */
+                    "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMIT_EXCEEDED",
+                     *         "details": {
+                     *           "retryAfter": 30
+                     *         },
+                     *         "message": "Too many requests. Please try again later."
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description An unexpected server error occurred. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "message": "An unexpected error occurred"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "fans.lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The fan contact to look up. Supply exactly one of an email or a phone number in E.164 format, or an array of up to 500 of either. Any invalid entry rejects the whole request. */
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Email address of the fan to check. Send one as a string, or up to 500 as an array. */
+                    email: string | string[];
+                    /** @description Must be null or omitted when 'email' is supplied. */
+                    phone?: null;
+                } | {
+                    /** @description Must be null or omitted when 'phone' is supplied. */
+                    email?: null;
+                    /** @description E.164 phone number of the fan to check, including the national code, for example +12025550100. Send one as a string, or up to 500 as an array. */
+                    phone: string | string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Each contact's fanRef, null unless the contact currently follows the customer. Contacts are answered by their position in the request, never echoed back. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The fan's fanRef when the contact currently follows the customer, otherwise null; the subscription check can also return null for a subscriber while fanRefs can't be issued. It is an opaque fan identifier scoped to this customer, the same one Laylo's MCP fan tools use. An array, in request order, when the contact was sent as an array. */
+                        fanRef: (string | null) | (string | null)[];
                     };
                 };
             };
@@ -3786,6 +4433,356 @@ export interface operations {
             };
         };
     };
+    "fans.segments.list": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Only include fans associated with any of these conversion IDs.
+                 * @example [
+                 *       "conversion_123"
+                 *     ]
+                 */
+                conversionIds?: string[];
+                /**
+                 * @description Only include fans who purchased any of these drop IDs.
+                 * @example [
+                 *       "drop_123"
+                 *     ]
+                 */
+                dropIds?: string[];
+                /**
+                 * @description Exclude fans associated with any of these conversion IDs.
+                 * @example [
+                 *       "conversion_456"
+                 *     ]
+                 */
+                excludedConversionIds?: string[];
+                /**
+                 * @description Exclude fans who purchased any of these drop IDs.
+                 * @example [
+                 *       "drop_456"
+                 *     ]
+                 */
+                excludedDropIds?: string[];
+                /**
+                 * @description Excluded locations as a JSON-encoded array of location objects. A fan is left out when every location Laylo has for them is excluded, matching who a segment message reaches; a fan with no known location is always left out.
+                 * @example [
+                 *       {
+                 *         "country": "CA"
+                 *       }
+                 *     ]
+                 */
+                excludedLocations?: ({
+                    /** @description City name. */
+                    city: string;
+                    /** @description ISO 3166-1 alpha-2 code, e.g. `US`. A full country name also works. */
+                    country: string;
+                    /** @description Miles around the city to include. */
+                    radius?: number;
+                    /** @description State or province code for the US, Canada, and Australia (e.g. `NY`, `ON`, `NSW`), or the region name elsewhere. */
+                    state: string;
+                } | {
+                    /** @description ISO 3166-1 alpha-2 code, e.g. `US`. A full country name also works. */
+                    country: string;
+                    /** @description State or province code for the US, Canada, and Australia (e.g. `NY`, `ON`, `NSW`), or the region name elsewhere. */
+                    state: string;
+                } | {
+                    /** @description ISO 3166-1 alpha-2 code, e.g. `US`. A full country name also works. */
+                    country: string;
+                })[];
+                /**
+                 * @description Also break the segment down by where its fans are located, most fans first. Fans with no known location are counted in numberOfFans but not in the breakdown, and a fan located in several places counts in each. With a locations or excludedLocations filter, only the places the filter matched are counted.
+                 * @example country
+                 */
+                groupBy?: "country" | "state" | "city";
+                /**
+                 * @description How many places the breakdown returns, from 1 to 250 (default 25). Only applies with groupBy.
+                 * @example 25
+                 */
+                limit?: number;
+                /**
+                 * @description Location filters as a JSON-encoded array of location objects.
+                 * @example [
+                 *       {
+                 *         "country": "US"
+                 *       }
+                 *     ]
+                 */
+                locations?: ({
+                    /** @description City name. */
+                    city: string;
+                    /** @description ISO 3166-1 alpha-2 code, e.g. `US`. A full country name also works. */
+                    country: string;
+                    /** @description Miles around the city to include. */
+                    radius?: number;
+                    /** @description State or province code for the US, Canada, and Australia (e.g. `NY`, `ON`, `NSW`), or the region name elsewhere. */
+                    state: string;
+                } | {
+                    /** @description ISO 3166-1 alpha-2 code, e.g. `US`. A full country name also works. */
+                    country: string;
+                    /** @description State or province code for the US, Canada, and Australia (e.g. `NY`, `ON`, `NSW`), or the region name elsewhere. */
+                    state: string;
+                } | {
+                    /** @description ISO 3166-1 alpha-2 code, e.g. `US`. A full country name also works. */
+                    country: string;
+                })[];
+                /**
+                 * @description Only include fans who signed up at or after this time, in ISO 8601 with an explicit UTC offset.
+                 * @example 2026-08-01T00:00:00Z
+                 */
+                signedUpAfter?: string;
+                /**
+                 * @description Only include fans who signed up before this time (exclusive), in ISO 8601 with an explicit UTC offset.
+                 * @example 2026-09-01T00:00:00Z
+                 */
+                signedUpBefore?: string;
+                /**
+                 * @description The contact channel to count. Omit it to count every fan, whatever their channel.
+                 * @example sms
+                 */
+                signUpType?: "sms" | "email";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The number of fans matching the supplied filters, and with groupBy, where they are. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * SegmentBreakdown
+                         * @description Present when groupBy is sent. Breakdowns are cached for up to an hour; computedAt says when this one was calculated.
+                         */
+                        breakdown?: {
+                            /**
+                             * Format: date-time
+                             * @description When the breakdown was calculated, in ISO 8601.
+                             */
+                            computedAt: string;
+                            /** @enum {string} */
+                            groupBy: "country" | "state" | "city";
+                            locations: {
+                                /** @description City name; null unless groupBy is city. */
+                                city: string | null;
+                                /** @description Country name. */
+                                country: string | null;
+                                /** @description Fans in the segment located here. */
+                                fans: number;
+                                /** @description fans as a percentage of the segment's fans when the breakdown was computed. */
+                                percentage: number;
+                                /** @description State or region name; null when groupBy is country. */
+                                state: string | null;
+                            }[];
+                        };
+                        numberOfFans: number;
+                    };
+                };
+            };
+            /** @description The request body is malformed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "message": "Invalid request body"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The integrator credential or customer API key is invalid, or the customer named by X-Api-Key or X-Creator-Id could not be resolved to a Laylo account. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "message": "Invalid Customer API Key"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The named customer account has no paid Laylo plan or is locked, the integrator sent an X-Creator-Id for an account outside its roster, or a customer API key was sent alone to an endpoint that requires integrator credentials or a permission the key does not have, or a sandbox account called an endpoint that sends or schedules messages. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Customer account does not have a paid Laylo plan"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No route matches the requested path. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "message": "Route not found"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The path exists, but the HTTP method is not supported. */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "METHOD_NOT_ALLOWED",
+                     *         "message": "Method not allowed"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The rate limit for this integrator and customer pair, or for a customer calling with only their API key, is exceeded. */
+            429: {
+                headers: {
+                    /** @description Seconds until the current rate-limit window resets. */
+                    "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMIT_EXCEEDED",
+                     *         "details": {
+                     *           "retryAfter": 30
+                     *         },
+                     *         "message": "Too many requests. Please try again later."
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description An unexpected server error occurred. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "message": "An unexpected error occurred"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description A dependency this operation needs is briefly unavailable, so nothing was done. Retry with backoff. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "SERVICE_UNAVAILABLE",
+                     *         "message": "Couldn't estimate what this message would cost, so it wasn't sent. Try again shortly."
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
     "fans.subscribed.check": {
         parameters: {
             query?: never;
@@ -3817,6 +4814,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The fan's fanRef when the contact currently follows the customer, otherwise null; the subscription check can also return null for a subscriber while fanRefs can't be issued. It is an opaque fan identifier scoped to this customer, the same one Laylo's MCP fan tools use. An array, in request order, when the contact was sent as an array. */
+                        fanRef: (string | null) | (string | null)[];
                         /** @description True when the contact currently follows the customer. An array, in request order, when the contact was sent as an array. */
                         isSubscribed: boolean | boolean[];
                     };
@@ -5384,10 +6383,10 @@ export interface operations {
                         messageId: string;
                         /**
                          * AnalyticsRevenue
-                         * @description Revenue attributed to this send in US dollars: tracked store orders plus ticketing (commerce) purchases from fans who received it. These are attributed purchases, so they don't equal the conversion counts.
+                         * @description Lifetime revenue attributed to this send in US dollars: tracked store orders plus ticketing (commerce) purchases credited to this send. Each purchase is credited to at most one drop or message, so these don't equal the conversion counts.
                          */
                         revenue: {
-                            /** @description Ticketing and commerce revenue in USD. */
+                            /** @description Ticketing and commerce revenue in USD, converted from each purchase's currency. */
                             commerce: number;
                             /** @description Ticketing and commerce orders. */
                             commerceOrders: number;

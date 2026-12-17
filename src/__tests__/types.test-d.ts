@@ -132,11 +132,13 @@ describe("request aliases", () => {
     >();
   });
 
-  test("segment filters require signUpType and nothing else", () => {
+  test("segment filters are all optional and leave out breakdown params", () => {
     expectTypeOf<{ signUpType: "sms" }>().toMatchTypeOf<SegmentFilters>();
-    expectTypeOf<Record<never, never>>().not.toMatchTypeOf<SegmentFilters>();
+    expectTypeOf<Record<never, never>>().toMatchTypeOf<SegmentFilters>();
+    expectTypeOf<SegmentFilters>().not.toHaveProperty("groupBy");
+    expectTypeOf<SegmentFilters>().not.toHaveProperty("limit");
     expectTypeOf<SegmentFilters["signUpType"]>().toEqualTypeOf<
-      "sms" | "email"
+      "sms" | "email" | undefined
     >();
     expectTypeOf<{
       signUpType: "email";
